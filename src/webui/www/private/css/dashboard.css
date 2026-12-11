@@ -1,0 +1,692 @@
+#desktop {
+    --dashboard-control-height: 36px;
+
+    background-color: var(--color-canvas);
+    min-width: 0;
+}
+
+#desktopHeader {
+    --dashboard-gutter: clamp(10px, 2vw, 24px);
+
+    background: var(--color-background-primary);
+    border-bottom: 1px solid var(--color-border-default);
+}
+
+.dashboardHeader {
+    align-items: center;
+    background: var(--color-background-popup);
+    border-bottom: 1px solid var(--color-border-default);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    min-height: 56px;
+    padding: var(--space-2) var(--dashboard-gutter);
+}
+
+.dashboardBrand {
+    align-items: center;
+    display: flex;
+    font-size: 21px;
+    font-weight: 700;
+    gap: var(--space-2);
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+}
+
+.dashboardBrand img {
+    flex-shrink: 0;
+}
+
+.dashboardSyncStatus {
+    align-items: center;
+    color: var(--color-text-muted);
+    display: flex;
+    font-size: 12px;
+    gap: var(--space-2);
+    margin-inline-start: auto;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.dashboardSyncStatus:empty {
+    display: none;
+}
+
+.dashboardSyncStatus[data-state="ready"][data-connection="connected"] {
+    color: var(--color-text-green);
+}
+
+.dashboardSyncStatus[data-state="ready"][data-connection="firewalled"] {
+    color: var(--color-text-orange);
+}
+
+.dashboardSyncStatus[data-state="error"] {
+    color: var(--color-text-red);
+}
+
+.dashboardMetrics {
+    gap: var(--space-2);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+}
+
+.dashboardMetrics:not(.invisible) {
+    display: grid;
+}
+
+.dashboardMetric {
+    background: var(--color-background-popup);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    min-width: 0;
+    padding: var(--space-2) var(--space-3);
+}
+
+.dashboardMetric :is(dt, .dashboardMetricLabel) {
+    color: var(--color-text-muted);
+    font-size: 12px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.dashboardMetric :is(dd, .dashboardMetricValue) {
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+#mochaToolbar:not(.invisible) {
+    display: grid;
+    gap: var(--space-2);
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+    overflow: visible;
+    padding: var(--space-3) var(--dashboard-gutter);
+}
+
+.dashboardActions,
+#queueingButtons:not(.invisible),
+#torrentsFilterToolbar:not(.invisible) {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+.dashboardActions button,
+.dashboardUpload,
+#dashboardAddMenu > summary,
+#dashboardCommands > summary,
+#dashboardFiltersButton,
+.dashboardEmpty button {
+    align-items: center;
+    background: var(--color-input);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-default);
+    cursor: pointer;
+    display: inline-flex;
+    font-size: 14px;
+    font-weight: 600;
+    gap: 6px;
+    line-height: 1.25;
+    max-width: 100%;
+    min-height: var(--dashboard-control-height, 36px);
+    min-width: var(--dashboard-control-height, 36px);
+    padding: 5px 10px;
+    text-align: start;
+}
+
+.dashboardActions button:has(> img:only-child) {
+    justify-content: center;
+}
+
+.dashboardActions :is(button, label, summary) img,
+#dashboardFiltersButton img {
+    filter: var(--color-icon-muted);
+    flex-shrink: 0;
+}
+
+#dashboardAddMenu > summary,
+.dashboardEmpty #dashboardEmptyAddLink {
+    background: var(--color-accent-blue);
+    border-color: transparent;
+    color: var(--color-text-white);
+}
+
+#dashboardAddMenu > summary img,
+.dashboardEmpty #dashboardEmptyAddLink img {
+    filter: var(--color-icon-hover);
+}
+
+.dashboardActions button:not(:disabled, [aria-disabled="true"]):hover,
+.dashboardUpload:hover,
+#dashboardCommands[open] > summary,
+#dashboardCommands > summary:hover,
+#dashboardFiltersButton:hover,
+.dashboardEmpty button:not(:disabled):hover {
+    background: var(--color-surface-hover);
+}
+
+#dashboardFiltersButton[aria-expanded="true"],
+.dashboardActions button:not(:disabled, [aria-disabled="true"]):active,
+#dashboardCommands > summary:active,
+.dashboardEmpty button:not(:disabled):active {
+    background: var(--color-selection);
+}
+
+#dashboardAddMenu > summary:hover,
+#dashboardAddMenu[open] > summary,
+.dashboardEmpty #dashboardEmptyAddLink:hover {
+    background: var(--color-background-hover);
+}
+
+#dashboardAddMenu > summary:active,
+.dashboardEmpty #dashboardEmptyAddLink:active {
+    background: var(--color-accent-active);
+}
+
+.dashboardActions button:is(:disabled, [aria-disabled="true"]),
+.dashboardEmpty button:disabled {
+    background: var(--color-background-primary);
+    border-color: var(--color-border-default);
+    color: var(--color-text-disabled);
+    cursor: default;
+}
+
+.dashboardActions button:is(:disabled, [aria-disabled="true"]) img {
+    opacity: 0.6;
+}
+
+#deleteButton:not(:disabled, [aria-disabled="true"]) {
+    color: var(--color-text-red);
+}
+
+#deleteButton:not(:disabled, [aria-disabled="true"]):hover {
+    background: color-mix(in srgb, var(--color-text-red) 12%, var(--color-input));
+}
+
+#mainWindowTabs {
+    float: none;
+    margin: 0;
+    min-width: 0;
+}
+
+#mainWindowTabs .tab-menu {
+    gap: var(--space-1);
+    padding: 2px;
+}
+
+#mainWindowTabs .tab-menu button {
+    align-items: center;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    display: flex;
+    font-size: 14px;
+    font-weight: 600;
+    gap: 6px;
+    min-height: var(--dashboard-control-height);
+    padding: 5px 10px;
+    white-space: nowrap;
+}
+
+#mainWindowTabs .tab-menu button img {
+    filter: var(--color-icon-muted);
+}
+
+#mainWindowTabs .tab-menu button:hover {
+    background: var(--color-surface-hover);
+}
+
+#mainWindowTabs .tab-menu :is(.selected button, button[aria-selected="true"]) {
+    background: var(--color-selection);
+    border-color: var(--color-border-blue);
+    color: var(--color-text-blue);
+}
+
+#dashboardTabNotice:not(:empty) {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    padding: var(--space-1);
+}
+
+#mainWindowTabs .tab-menu button:focus-visible,
+.dashboardAddOptions :focus-visible,
+#desktopNavbar :focus-visible {
+    outline-offset: -2px;
+}
+
+#torrentsFilterToolbar {
+    position: relative;
+}
+
+#torrentsFilterInput {
+    background-color: var(--color-input);
+    background-position: 8px center;
+    border-color: var(--color-border-control);
+    border-radius: var(--radius-sm);
+    flex: 0 1 24rem;
+    min-height: var(--dashboard-control-height);
+    min-width: 8rem;
+    padding-inline-start: 32px;
+}
+
+#torrentsFilterSelect {
+    max-width: 100%;
+    min-height: var(--dashboard-control-height);
+}
+
+#torrentsFilterRegexBox#dashboardFilterError:not(:empty) {
+    color: var(--color-text-red);
+    font-size: 13px;
+}
+
+.dashboardVisuallyHidden {
+    display: block;
+}
+
+#torrentsFilterRegexBox + label {
+    background-color: var(--color-input);
+    border-color: var(--color-border-control);
+    height: var(--dashboard-control-height);
+    margin: 0;
+    width: var(--dashboard-control-height);
+}
+
+#torrentsFilterRegexBox:checked + label {
+    background-color: var(--color-selection);
+    border-color: var(--color-border-blue);
+}
+
+.dashboardVisuallyHidden {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
+.dashboardUpload:has(+ input:focus-visible),
+#torrentsFilterRegexBox:focus-visible + label {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+/* The add and commands popovers share a surface while retaining their own layout. */
+#dashboardAddMenu,
+#dashboardCommands {
+    max-width: 100%;
+    position: relative;
+}
+
+#dashboardAddMenu > summary::-webkit-details-marker,
+#dashboardCommands > summary::-webkit-details-marker {
+    display: none;
+}
+
+#dashboardAddMenu > summary::after,
+#dashboardCommands > summary::after {
+    border: solid currentcolor;
+    border-width: 0 1.5px 1.5px 0;
+    content: "";
+    flex-shrink: 0;
+    height: 6px;
+    margin: -4px 2px 0;
+    transform: rotate(45deg);
+    width: 6px;
+}
+
+#dashboardAddMenu[open] > summary::after,
+#dashboardCommands[open] > summary::after {
+    margin-top: 3px;
+    transform: rotate(225deg);
+}
+
+.dashboardAddOptions,
+#dashboardCommands #desktopNavbar {
+    background: var(--color-background-popup);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    box-shadow: 0 8px 18px #00000026;
+    inset-block-start: calc(100% + var(--space-1));
+    max-height: min(60dvh, 30rem);
+    max-width: calc(100vw - 24px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-1);
+    position: absolute;
+    width: max-content;
+    z-index: 20;
+}
+
+.dashboardAddOptions {
+    inset-inline-start: 0;
+    min-width: min(12rem, calc(100vw - 24px));
+}
+
+#dashboardCommands #desktopNavbar {
+    inset-inline-end: 0;
+    width: min(22rem, calc(100vw - 24px));
+}
+
+.dashboardAddOptions :is(button, label, a),
+#dashboardCommands #desktopNavbar :is(.dashboardCommandGroup, ul li a, div.anchor) {
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: var(--color-text-default);
+    cursor: pointer;
+    font-size: 13px;
+    min-height: 34px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding: var(--space-2);
+    text-align: start;
+    white-space: normal;
+    width: 100%;
+}
+
+.dashboardAddOptions :is(button, label, a),
+#dashboardCommands #desktopNavbar ul li :is(a, div.anchor) {
+    align-items: center;
+    display: flex;
+    gap: var(--space-2);
+}
+
+.dashboardAddOptions :is(button, label, a):hover,
+#dashboardCommands #desktopNavbar :is(.dashboardCommandGroup, ul li a, div.anchor):hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text-default);
+}
+
+#dashboardCommands #desktopNavbar :is(button, a, summary) img,
+#dashboardCommands #desktopNavbar .MyMenuIcon {
+    filter: var(--color-icon-muted);
+    flex-shrink: 0;
+    margin: 0;
+}
+
+#desktopNavbar .dashboardCommandGroup {
+    font-weight: 650;
+}
+
+#desktopNavbar .dashboardCommandGroup::after {
+    border: solid currentcolor;
+    border-width: 0 1.5px 1.5px 0;
+    content: "";
+    float: inline-end;
+    height: 6px;
+    margin: 4px 4px 0;
+    transform: rotate(45deg);
+    width: 6px;
+}
+
+#desktopNavbar .dashboardCommandGroup[aria-expanded="true"]::after {
+    margin-top: 8px;
+    transform: rotate(225deg);
+}
+
+#dashboardCommands #desktopNavbar li ul {
+    background: transparent;
+    border: 0;
+    display: none;
+    margin: 0 0 0 var(--space-2);
+    position: static;
+}
+
+#dashboardCommands #desktopNavbar .dashboardCommandOpen > ul {
+    display: block;
+}
+
+#dashboardCommands #desktopNavbar > ul > li {
+    float: none;
+}
+
+#pageWrapper {
+    border-top: 0;
+}
+
+#filtersColumn {
+    background: var(--color-background-primary);
+    max-width: clamp(120px, 45vw, 440px);
+    min-width: 100px;
+}
+
+#Filters .filterWrapper {
+    margin: var(--space-2);
+}
+
+#Filters .filterTitle {
+    color: var(--color-text-muted);
+    font-size: 11px;
+    letter-spacing: 0.045em;
+}
+
+#Filters .filterList span.link {
+    border-radius: var(--radius-sm);
+    padding: 5px 7px;
+}
+
+#Filters .filterList span.link:hover,
+#Filters .selectedFilter > span.link {
+    color: var(--color-text-default);
+}
+
+#Filters .filterList span.link:hover {
+    background: var(--color-surface-hover);
+}
+
+#Filters .selectedFilter > span.link {
+    background: var(--color-selection);
+    box-shadow: inset 2px 0 var(--color-border-blue);
+    color: var(--color-text-blue);
+}
+
+#Filters .filterList span.link:hover :is(img, button),
+#Filters .filterList .selectedFilter > .link :is(img, button) {
+    filter: none;
+}
+
+#mainColumn {
+    background: var(--color-background-primary);
+}
+
+.dynamicTableDiv {
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+    overscroll-behavior-inline: contain;
+}
+
+#torrentsTableFixedHeaderDiv table {
+    background: var(--color-background-popup);
+}
+
+#torrentsTableDiv tbody tr:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text-default);
+}
+
+#torrentsTableDiv tbody tr.selected {
+    background: var(--color-selection);
+    box-shadow: inset 2px 0 var(--color-border-blue);
+    color: var(--color-text-default);
+}
+
+#torrentsTableDiv tbody tr:focus-visible {
+    outline-offset: -2px;
+}
+
+#torrentsTableDiv tbody tr:is(:hover, .selected) img:not(.flags) {
+    filter: none;
+}
+
+.dashboardEmpty {
+    align-items: center;
+    color: var(--color-text-muted);
+    display: none;
+    flex-direction: column;
+    gap: var(--space-3);
+    inset-inline-start: 0;
+    padding: var(--space-6) var(--space-3);
+    position: sticky;
+    text-align: center;
+}
+
+.dashboardEmpty :is(.dashboardEmptyLoading, .dashboardEmptyError, .dashboardEmptyLibrary, .dashboardEmptyFilter) {
+    display: none;
+}
+
+#torrentsTableDiv[data-sync-state]:not(:has(tbody tr)) .dashboardEmpty {
+    display: flex;
+}
+
+#torrentsTableDiv[data-sync-state="loading"] .dashboardEmptyLoading,
+#torrentsTableDiv[data-sync-state="error"] .dashboardEmptyError,
+#torrentsTableDiv[data-sync-state="ready"]:not([data-has-torrents]) .dashboardEmptyLibrary,
+#torrentsTableDiv[data-sync-state="ready"][data-has-torrents] .dashboardEmptyFilter {
+    display: block;
+}
+
+.dashboardEmpty h2 {
+    color: var(--color-text-default);
+    font-size: 18px;
+    line-height: 1.25;
+}
+
+.dashboardEmpty .dashboardEmptyError h2 {
+    color: var(--color-text-red);
+}
+
+.dashboardEmpty button {
+    margin-top: var(--space-3);
+}
+
+#desktopFooterWrapper,
+#desktopFooter {
+    background: var(--color-background-primary);
+    height: 34px;
+}
+
+#desktopFooter {
+    font-family: var(--font-ui);
+    font-variant-numeric: tabular-nums;
+    padding: 6px 10px;
+}
+
+@media (width >= 1200px) {
+    #mochaToolbar:not(.invisible) {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .dashboardActions {
+        max-width: 55vw;
+    }
+
+    #torrentsFilterToolbar,
+    .dashboardMetrics {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (width <= 760px) {
+    #desktop {
+        --dashboard-control-height: 44px;
+    }
+
+    .dashboardHeader {
+        gap: var(--space-1) var(--space-2);
+    }
+
+    .dashboardMetrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboardMetric {
+        padding: 6px var(--space-2);
+    }
+
+    .dashboardActions,
+    #torrentsFilterToolbar:not(.invisible) {
+        gap: 6px;
+    }
+
+    #torrentsFilterInput {
+        flex: 1 1 9rem;
+    }
+
+    #dashboardCommands #desktopNavbar :is(.dashboardCommandGroup, ul li a, div.anchor),
+    .dashboardAddOptions :is(button, label, a) {
+        min-height: 44px;
+    }
+
+    #mochaToolbar:not(.invisible) {
+        padding-block: 6px;
+    }
+}
+
+@media (width <= 640px) {
+    /* Keep MochaUI's width accounting at zero; only its child drawer occupies space. */
+    #filtersColumn {
+        inset-block: 0;
+        inset-inline-start: 0;
+        min-width: 0;
+        overflow: visible;
+        position: absolute;
+        width: 0 !important;
+        z-index: 15;
+    }
+
+    #filtersColumn > .panelWrapper {
+        background: var(--color-background-primary);
+        border-inline-end: 1px solid var(--color-border-default);
+        box-shadow: 6px 0 18px #00000029;
+        width: min(18rem, 80vw);
+    }
+
+    #Filters {
+        width: 100% !important;
+    }
+
+    #filtersColumn_handle {
+        display: none;
+    }
+
+    #Filters .filterList span.link {
+        min-height: 44px;
+    }
+
+    /* Legacy dialogs position from their rendered box but size their inner frames in pixels. */
+    .mocha,
+    .mochaOverlay,
+    .mochaContentWrapper {
+        max-width: calc(100dvw - 12px);
+    }
+
+    .mochaContentWrapper {
+        max-height: calc(100dvh - 100px);
+    }
+}
+
+@media (width <= 440px) {
+    .dashboardSyncStatus {
+        font-size: 11px;
+    }
+
+    .dashboardHeader #dashboardCommands {
+        margin-inline-start: auto;
+    }
+
+    .dashboardBrand {
+        font-size: 19px;
+    }
+
+    .dashboardMetric :is(dd, .dashboardMetricValue) {
+        font-size: 16px;
+    }
+}
