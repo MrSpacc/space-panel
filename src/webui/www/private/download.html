@@ -37,31 +37,67 @@
                 clientData.set({ add_torrent_separate_dialog_per_torrent: e.target.checked }).catch(console.error);
             });
 
-            document.getElementById("submitButton").addEventListener("click", (e) => {
-                e.preventDefault();
+            const form = document.getElementById("downloadForm");
+            const urlsInput = document.getElementById("urls");
+            const feedback = document.getElementById("downloadFeedback");
+            const submitButton = document.getElementById("submitButton");
+            const looksLikeSource = (source) => {
+                if (/^(?:[a-f0-9]{40}|[a-f0-9]{64}|[a-z2-7]{32})$/i.test(source))
+                    return true;
 
-                const urls = document.getElementById("urls").value.split("\n").map(s => s.trim()).filter(s => (s.length > 0));
-                if (urls.length === 0)
+                const url = URL.canParse(source) ? new URL(source) : null;
+                if (url?.protocol === "magnet:")
+                    return url.searchParams.getAll("xt").some(value => /^urn:(?:btih|btmh):.+/i.test(value));
+                if (url !== null)
+                    return true;
+
+                // The server also accepts local torrent paths.
+                return /^(?:\/|\.{1,2}[/\\])|\.torrent$/i.test(source);
+            };
+
+            urlsInput.addEventListener("input", () => {
+                urlsInput.removeAttribute("aria-invalid");
+                feedback.textContent = "";
+            });
+            form.addEventListener("submit", async (event) => {
+                event.preventDefault();
+
+                const urls = urlsInput.value.split("\n").map(line => line.trim()).filter(line => (line.length > 0));
+                if ((urls.length === 0) || urls.some(source => !looksLikeSource(source))) {
+                    urlsInput.setAttribute("aria-invalid", "true");
+                    feedback.textContent = "QBT_TR_JS(Enter a valid torrent link or info hash on each line.)QBT_TR[CONTEXT=DownloadFromURLDialog]";
+                    urlsInput.focus();
                     return;
+                }
 
                 const addTorrentWindowEnabled = clientData.get("add_new_torrent_dialog_enabled") ?? true;
                 if (!addTorrentWindowEnabled) {
-                    fetch("api/v2/torrents/add", {
+                    submitButton.disabled = true;
+                    try {
+                        const response = await fetch("api/v2/torrents/add", {
                             method: "POST",
-                            body: new URLSearchParams({
-                                urls: urls.join("\n")
-                            })
-                        })
-                        .then((response) => {
-                            if (!response.ok)
-                                alert("QBT_TR_JS(Unable to add torrents.)QBT_TR[CONTEXT=HttpServer]");
-                        })
-                        .catch((error) => {
-                            alert("QBT_TR_JS(Unable to add torrents.)QBT_TR[CONTEXT=HttpServer]");
-                        })
-                        .finally(() => {
-                            window.parent.qBittorrent.Client.closeFrameWindow(window);
+                            body: new URLSearchParams({ urls: urls.join("\n") }),
+                            signal: AbortSignal.timeout(12000)
                         });
+                        if (!response.ok) {
+                            feedback.textContent = "QBT_TR_JS(Unable to add torrents.)QBT_TR[CONTEXT=HttpServer]";
+                            return;
+                        }
+
+                        const result = await response.json();
+                        if (result.failure_count > 0) {
+                            feedback.textContent = "QBT_TR_JS(Some torrents could not be added. Check the torrent list before trying again.)QBT_TR[CONTEXT=DownloadFromURLDialog]";
+                            return;
+                        }
+                        window.parent.qBittorrent.Client.closeFrameWindow(window);
+                    }
+                    catch (error) {
+                        console.error("Could not submit torrent links:", error);
+                        feedback.textContent = "QBT_TR_JS(Unable to add torrents.)QBT_TR[CONTEXT=HttpServer]";
+                    }
+                    finally {
+                        submitButton.disabled = false;
+                    }
                     return;
                 }
 
@@ -83,19 +119,21 @@
 
 <body>
     <iframe id="download_frame" name="download_frame" class="invisible" title="" src="about:blank"></iframe>
-    <div style="text-align: center;">
-        <br>
-        <h2 class="vcenter">QBT_TR_HTML(Add torrent links)QBT_TR[CONTEXT=DownloadFromURLDialog]</h2>
-        <textarea id="urls" name="urls" rows="10" required style="width: 80%;" aria-label="QBT_TR_HTML(URLs)QBT_TR[CONTEXT=DownloadFromURLDialog]"></textarea>
-        <p><i>QBT_TR_HTML(One link per line (HTTP links, Magnet links and info-hashes are supported))QBT_TR[CONTEXT=DownloadFromURLDialog]</i></p>
-        <div style="margin-top: 8px;">
-            <input type="checkbox" id="separateDialogPerTorrent">
-            <label for="separateDialogPerTorrent">QBT_TR_HTML(Open separate dialog for each torrent)QBT_TR[CONTEXT=DownloadFromURLDialog]</label>
+    <form id="downloadForm" class="dashboardDialogForm">
+        <div class="dashboardDialogBody">
+            <h2>QBT_TR_HTML(Add torrent links)QBT_TR[CONTEXT=DownloadFromURLDialog]</h2>
+            <textarea id="urls" name="urls" aria-describedby="downloadFeedback" rows="5" required aria-label="QBT_TR_HTML(URLs)QBT_TR[CONTEXT=DownloadFromURLDialog]"></textarea>
+            <p>QBT_TR_HTML(One link per line (HTTP links, Magnet links and info-hashes are supported))QBT_TR[CONTEXT=DownloadFromURLDialog]</p>
+            <div>
+                <input type="checkbox" id="separateDialogPerTorrent">
+                <label for="separateDialogPerTorrent">QBT_TR_HTML(Open separate dialog for each torrent)QBT_TR[CONTEXT=DownloadFromURLDialog]</label>
+            </div>
+            <p id="downloadFeedback" role="status"></p>
         </div>
-        <div id="submitbutton" style="margin-top: 12px; text-align: center;">
+        <div id="submitbutton" class="dashboardDialogFooter">
             <button type="submit" id="submitButton">QBT_TR_HTML(Continue)QBT_TR[CONTEXT=DownloadFromURLDialog]</button>
         </div>
-    </div>
+    </form>
 </body>
 
 </html>

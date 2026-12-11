@@ -56,11 +56,12 @@ window.qBittorrent.Cache ??= (() => {
         init() {
             return fetch("api/v2/app/buildInfo", {
                     method: "GET",
-                    cache: "no-store"
+                    cache: "no-store",
+                    signal: AbortSignal.timeout(12000)
                 })
                 .then(async (response) => {
                     if (!response.ok)
-                        return;
+                        throw new Error(`WebUI cache request failed (HTTP ${response.status})`);
 
                     const responseJSON = await response.json();
                     deepFreeze(responseJSON);
@@ -79,11 +80,12 @@ window.qBittorrent.Cache ??= (() => {
         async init() {
             return await fetch("api/v2/app/preferences", {
                     method: "GET",
-                    cache: "no-store"
+                    cache: "no-store",
+                    signal: AbortSignal.timeout(12000)
                 })
                 .then(async (response) => {
                     if (!response.ok)
-                        return;
+                        throw new Error(`WebUI cache request failed (HTTP ${response.status})`);
 
                     const responseText = await response.text();
                     const responseJSON = JSON.parse(responseText);
@@ -106,7 +108,8 @@ window.qBittorrent.Cache ??= (() => {
                     method: "POST",
                     body: new URLSearchParams({
                         json: JSON.stringify(data)
-                    })
+                    }),
+                    signal: AbortSignal.timeout(12000)
                 })
                 .then(async (response) => {
                     if (!response.ok) {
@@ -134,11 +137,12 @@ window.qBittorrent.Cache ??= (() => {
         init() {
             return fetch("api/v2/app/version", {
                     method: "GET",
-                    cache: "no-store"
+                    cache: "no-store",
+                    signal: AbortSignal.timeout(12000)
                 })
                 .then(async (response) => {
                     if (!response.ok)
-                        return;
+                        throw new Error(`WebUI cache request failed (HTTP ${response.status})`);
 
                     const responseText = await response.text();
                     this.#m_store = responseText;

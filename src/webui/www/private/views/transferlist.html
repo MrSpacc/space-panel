@@ -1,4 +1,4 @@
-<div id="torrentsTableDiv" class="dynamicTableDiv">
+<div id="torrentsTableDiv" class="dynamicTableDiv" data-sync-state="loading">
     <div id="torrentsTableFixedHeaderDiv" class="dynamicTableFixedHeaderDiv">
         <table class="dynamicTable unselectable" style="position:relative;">
             <thead>
@@ -9,6 +9,25 @@
     <table class="dynamicTable unselectable">
         <tbody></tbody>
     </table>
+    <div class="dashboardEmpty">
+        <div class="dashboardEmptyLoading">
+            <h2>QBT_TR_HTML(Loading torrents…)QBT_TR[CONTEXT=HttpServer]</h2>
+        </div>
+        <div class="dashboardEmptyError">
+            <h2>QBT_TR_HTML(Could not load torrents)QBT_TR[CONTEXT=HttpServer]</h2>
+            <button type="button" id="dashboardRetry">QBT_TR_HTML(Retry)QBT_TR[CONTEXT=HttpServer]</button>
+        </div>
+        <div class="dashboardEmptyLibrary">
+            <h2>QBT_TR_HTML(No torrents yet)QBT_TR[CONTEXT=HttpServer]</h2>
+            <p>QBT_TR_HTML(Add a torrent file or paste a magnet link to get started.)QBT_TR[CONTEXT=HttpServer]</p>
+            <button type="button" id="dashboardEmptyAddLink">QBT_TR_HTML(Add torrent)QBT_TR[CONTEXT=AddNewTorrentDialog]</button>
+        </div>
+        <div class="dashboardEmptyFilter">
+            <h2>QBT_TR_HTML(No matching torrents)QBT_TR[CONTEXT=HttpServer]</h2>
+            <p>QBT_TR_HTML(Change the search or filters to see more torrents.)QBT_TR[CONTEXT=HttpServer]</p>
+            <button type="button" id="dashboardResetFilters">QBT_TR_HTML(Reset filter selection)QBT_TR[CONTEXT=OptionsDialog]</button>
+        </div>
+    </div>
 </div>
 
 <script>

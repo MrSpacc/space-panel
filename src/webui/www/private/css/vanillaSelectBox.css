@@ -12,8 +12,9 @@ li[data-parent].open:not(.hidden-search) {
 
 .vsb-menu {
     background-clip: padding-box;
-    background-color: var(--color-background-default);
+    background-color: var(--color-background-popup);
     border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
     cursor: pointer;
     display: block;
     font-size: 11px;
@@ -72,8 +73,9 @@ li.short {
 }
 
 .vsb-main button {
-    border: 1px solid var(--color-border-default);
-    border-radius: 4px;
+    background: var(--color-input);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-sm);
     min-width: 120px;
     padding: 6px 12px;
     text-align: left;

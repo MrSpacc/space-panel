@@ -212,6 +212,22 @@ The piece hash will be checked when it is requested for the first time by a peer
         <source>%1 needed · %2 free</source>
         <translation>%1 требуется · %2 свободно</translation>
     </message>
+    <message>
+        <source>Advanced options</source>
+        <translation>Дополнительные параметры</translation>
+    </message>
+    <message>
+        <source>Choose a saved location…</source>
+        <translation>Выберите сохранённую папку…</translation>
+    </message>
+    <message>
+        <source>Retrieving metadata</source>
+        <translation>Получение метаданных</translation>
+    </message>
+    <message>
+        <source>Metadata retrieval failed</source>
+        <translation>Не удалось получить метаданные</translation>
+    </message>
 </context>
 <context>
     <name>CategoryFilterModel</name>
@@ -608,6 +624,62 @@ The piece hash will be checked when it is requested for the first time by a peer
         <source>Unable to pause the session.</source>
         <translation>Не удалось приостановить сеанс.</translation>
     </message>
+    <message>
+        <source>Connecting…</source>
+        <translation>Подключение…</translation>
+    </message>
+    <message>
+        <source>Free space</source>
+        <translation>Свободно на диске</translation>
+    </message>
+    <message>
+        <source>Access denied. Reload the page to sign in again.</source>
+        <translation>Доступ запрещён. Перезагрузите страницу для повторного входа.</translation>
+    </message>
+    <message>
+        <source>The request timed out. Reconnecting…</source>
+        <translation>Время ожидания истекло. Повторное подключение…</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>Загрузка…</translation>
+    </message>
+    <message>
+        <source>Invalid regular expression</source>
+        <translation>Некорректное регулярное выражение</translation>
+    </message>
+    <message>
+        <source>This section is hidden. Enable it from More → View.</source>
+        <translation>Этот раздел скрыт. Включите его в меню «Ещё → Вид».</translation>
+    </message>
+    <message>
+        <source>Loading torrents…</source>
+        <translation>Загрузка торрентов…</translation>
+    </message>
+    <message>
+        <source>Could not load torrents</source>
+        <translation>Не удалось загрузить торренты</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Повторить</translation>
+    </message>
+    <message>
+        <source>No torrents yet</source>
+        <translation>Торренты не добавлены</translation>
+    </message>
+    <message>
+        <source>Add a torrent file or paste a magnet link to get started.</source>
+        <translation>Добавьте торрент-файл или вставьте magnet-ссылку.</translation>
+    </message>
+    <message>
+        <source>No matching torrents</source>
+        <translation>Торренты не найдены</translation>
+    </message>
+    <message>
+        <source>Change the search or filters to see more torrents.</source>
+        <translation>Измените запрос или сбросьте фильтры.</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
@@ -906,6 +978,10 @@ The piece hash will be checked when it is requested for the first time by a peer
     <message>
         <source>Resume Session</source>
         <translation>Возобновить сеанс</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>Ещё</translation>
     </message>
 </context>
 <context>
@@ -2532,6 +2608,22 @@ readme.txt: filter exact file name.
 readme[0-9].txt: filter 'readme1.txt', 'readme2.txt' but not 'readme10.txt'.</source>
         <translation type="unfinished" />
     </message>
+    <message>
+        <source>Saved locations</source>
+        <translation>Сохранённые папки</translation>
+    </message>
+    <message>
+        <source>One path per line. These folders are on the server.</source>
+        <translation>Каждый путь с новой строки. Папки находятся на сервере.</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Есть несохранённые изменения</translation>
+    </message>
+    <message>
+        <source>Saving…</source>
+        <translation>Сохранение…</translation>
+    </message>
 </context>
 <context>
     <name>PeerListWidget</name>
@@ -3211,6 +3303,10 @@ readme[0-9].txt: filter 'readme1.txt', 'readme2.txt' but not 'readme10.txt'.</so
     <message>
         <source>Force start torrents</source>
         <translation>Запустить торренты принудительно</translation>
+    </message>
+    <message>
+        <source>Active</source>
+        <translation>Активные</translation>
     </message>
 </context>
 <context>
@@ -5569,6 +5665,14 @@ Supports the formats: S01E01, 1x1, 2017.12.31 and 31.12.2017 (Date formats also 
     <message>
         <source>All torrents will use a single options dialog. Check below to configure each one separately.</source>
         <translation>Для всех торрентов будет использоваться одно окно настроек. Отметьте ниже, чтобы настроить каждый отдельно.</translation>
+    </message>
+    <message>
+        <source>Enter a valid torrent link or info hash on each line.</source>
+        <translation>Введите корректную ссылку или инфо-хеш в каждой строке.</translation>
+    </message>
+    <message>
+        <source>Some torrents could not be added. Check the torrent list before trying again.</source>
+        <translation>Некоторые торренты не удалось добавить. Перед повтором проверьте список торрентов.</translation>
     </message>
 </context>
 <context>

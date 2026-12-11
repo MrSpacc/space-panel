@@ -170,15 +170,13 @@ const initializeWindows = () => {
     };
 
     loadWindowWidth = (windowId, defaultValue, limitToViewportWidth = true) => {
-        if (limitToViewportWidth)
-            defaultValue = window.qBittorrent.Dialog.limitWidthToViewport(defaultValue);
-        return localPreferences.get(`window_${windowId}_width`, defaultValue);
+        const width = Number(localPreferences.get(`window_${windowId}_width`, defaultValue));
+        return limitToViewportWidth ? window.qBittorrent.Dialog.limitWidthToViewport(width) : width;
     };
 
     loadWindowHeight = (windowId, defaultValue, limitToViewportHeight = true) => {
-        if (limitToViewportHeight)
-            defaultValue = window.qBittorrent.Dialog.limitHeightToViewport(defaultValue);
-        return localPreferences.get(`window_${windowId}_height`, defaultValue);
+        const height = Number(localPreferences.get(`window_${windowId}_height`, defaultValue));
+        return limitToViewportHeight ? window.qBittorrent.Dialog.limitHeightToViewport(height) : height;
     };
 
     const addClickEvent = (el, fn) => {
@@ -521,49 +519,28 @@ const initializeWindows = () => {
         });
     };
 
-    deleteSelectedTorrentsFN = (forceDeleteFiles = false) => {
-        const hashes = torrentsTable.selectedRowsIds();
-        if (hashes.length > 0) {
-            if (window.qBittorrent.Cache.preferences.get().confirm_torrent_deletion) {
-                new MochaUI.Modal({
-                    ...window.qBittorrent.Dialog.baseModalOptions,
-                    id: "confirmDeletionPage",
-                    title: "QBT_TR_JS(Remove torrent(s))QBT_TR[CONTEXT=confirmDeletionDlg]",
-                    data: {
-                        hashes: hashes,
-                        forceDeleteFiles: forceDeleteFiles
-                    },
-                    contentURL: "views/confirmdeletion.html?v=${CACHEID}",
-                    onContentLoaded: (w) => {
-                        MochaUI.resizeWindow(w, { centered: true });
-                        MochaUI.centerWindow(w);
-                    },
-                    onCloseComplete: () => {
-                        // make sure overlay is properly hidden upon modal closing
-                        document.getElementById("modalOverlay").style.display = "none";
-                    }
-                });
-            }
-            else {
-                fetch("api/v2/torrents/delete", {
-                        method: "POST",
-                        body: new URLSearchParams({
-                            hashes: hashes.join("|"),
-                            deleteFiles: forceDeleteFiles
-                        })
-                    })
-                    .then((response) => {
-                        if (!response.ok) {
-                            alert("QBT_TR_JS(Unable to delete torrents.)QBT_TR[CONTEXT=HttpServer]");
-                            return;
-                        }
+    const confirmTorrentDeletion = (hashes, forceDeleteFiles = false) => {
+        if (hashes.length === 0)
+            return;
 
-                        torrentsTable.deselectAll();
-                        updateMainData();
-                        updatePropertiesPanel();
-                    });
+        new MochaUI.Modal({
+            ...window.qBittorrent.Dialog.baseModalOptions,
+            id: "confirmDeletionPage",
+            title: "QBT_TR_JS(Remove torrent(s))QBT_TR[CONTEXT=confirmDeletionDlg]",
+            data: { hashes, forceDeleteFiles },
+            contentURL: "views/confirmdeletion.html?v=${CACHEID}",
+            onContentLoaded: (w) => {
+                MochaUI.resizeWindow(w, { centered: true });
+                MochaUI.centerWindow(w);
+            },
+            onCloseComplete: () => {
+                document.getElementById("modalOverlay").style.display = "none";
             }
-        }
+        });
+    };
+
+    deleteSelectedTorrentsFN = (forceDeleteFiles = false) => {
+        confirmTorrentDeletion(torrentsTable.selectedRowsIds(), forceDeleteFiles);
     };
 
     addClickEvent("delete", (e) => {
@@ -852,43 +829,7 @@ const initializeWindows = () => {
 
     deleteVisibleTorrentsFN = () => {
         const hashes = torrentsTable.getFilteredTorrentsHashes(selectedStatus, selectedCategory, selectedTag, selectedTracker);
-        if (hashes.length > 0) {
-            if (window.qBittorrent.Cache.preferences.get().confirm_torrent_deletion) {
-                new MochaUI.Modal({
-                    ...window.qBittorrent.Dialog.baseModalOptions,
-                    id: "confirmDeletionPage",
-                    title: "QBT_TR_JS(Remove torrent(s))QBT_TR[CONTEXT=confirmDeletionDlg]",
-                    data: {
-                        hashes: hashes,
-                        isDeletingVisibleTorrents: true
-                    },
-                    contentURL: "views/confirmdeletion.html?v=${CACHEID}",
-                    onContentLoaded: (w) => {
-                        MochaUI.resizeWindow(w, { centered: true });
-                        MochaUI.centerWindow(w);
-                    }
-                });
-            }
-            else {
-                fetch("api/v2/torrents/delete", {
-                        method: "POST",
-                        body: new URLSearchParams({
-                            hashes: hashes.join("|"),
-                            deleteFiles: false,
-                        })
-                    })
-                    .then((response) => {
-                        if (!response.ok) {
-                            alert("QBT_TR_JS(Unable to delete torrents.)QBT_TR[CONTEXT=HttpServer]");
-                            return;
-                        }
-
-                        torrentsTable.deselectAll();
-                        updateMainData();
-                        updatePropertiesPanel();
-                    });
-            }
-        }
+        confirmTorrentDeletion(hashes);
     };
 
     torrentNewCategoryFN = () => {
@@ -1460,14 +1401,6 @@ const initializeWindows = () => {
                 });
         }
     });
-
-    // Deactivate menu header links
-    for (const el of document.querySelectorAll("a.returnFalse")) {
-        el.addEventListener("click", (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-        });
-    }
 
     const userAgent = (navigator.userAgentData?.platform ?? navigator.platform).toLowerCase();
     if (userAgent.includes("ipad") || userAgent.includes("iphone") || (userAgent.includes("mac") && (navigator.maxTouchPoints > 1))) {

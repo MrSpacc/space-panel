@@ -43,11 +43,13 @@
     </fieldset>
 
     <fieldset class="settings">
+        <legend>QBT_TR_HTML(Saved locations)QBT_TR[CONTEXT=OptionsDialog]</legend>
+        <label for="savedLocations">QBT_TR_HTML(One path per line. These folders are on the server.)QBT_TR[CONTEXT=OptionsDialog]</label>
+        <textarea id="savedLocations" rows="4" placeholder="/media/film&#10;/media/book" style="width: 100%;"></textarea>
+    </fieldset>
+
+    <fieldset class="settings">
         <legend>QBT_TR_HTML(Transfer List)QBT_TR[CONTEXT=OptionsDialog]</legend>
-        <div class="formRow" style="margin-bottom: 3px;" title="QBT_TR_HTML(Shows a confirmation dialog upon torrent deletion)QBT_TR[CONTEXT=OptionsDialog]">
-            <input type="checkbox" id="confirmTorrentDeletion">
-            <label for="confirmTorrentDeletion">QBT_TR_HTML(Confirm when deleting torrents)QBT_TR[CONTEXT=OptionsDialog]</label>
-        </div>
         <div class="formRow" style="margin-bottom: 3px;">
             <input type="checkbox" id="useAltRowColorsInput">
             <label for="useAltRowColorsInput">QBT_TR_HTML(Use alternating row colors)QBT_TR[CONTEXT=OptionsDialog]</label>
@@ -2000,7 +2002,11 @@ Use ';' to split multiple entries. Can use wildcard '*'.)QBT_TR[CONTEXT=OptionsD
     </fieldset>
 </div>
 
-<div style="text-align: center; margin-top: 1em;"><input type="button" value="QBT_TR_HTML(Save)QBT_TR[CONTEXT=HttpServer]" onclick="qBittorrent.Preferences.applyPreferences();"></div>
+<div style="text-align: center; margin-top: 1em;">
+    <p id="dashboardPreferencesFeedback" role="status"></p>
+    <button id="dashboardSavePreferences" type="button" disabled>QBT_TR_HTML(Save)QBT_TR[CONTEXT=HttpServer]</button>
+    <button id="dashboardCancelPreferences" type="button">QBT_TR_HTML(Cancel)QBT_TR[CONTEXT=MainWindow]</button>
+</div>
 
 <script>
     "use strict";
@@ -2541,6 +2547,7 @@ Use ';' to split multiple entries. Can use wildcard '*'.)QBT_TR[CONTEXT=OptionsD
             window.parent.qBittorrent.Cache.preferences.init()
                 .then((pref) => {
                     const clientData = window.parent.qBittorrent.ClientData;
+                    document.getElementById("savedLocations").value = window.qBittorrent.SavedLocations.normalize(clientData.get("saved_locations")).join("\n");
                     const dateFormat = clientData.get("date_format");
                     const colorScheme = clientData.get("color_scheme");
                     const displayDensity = clientData.get("display_density") ?? "default";
@@ -2576,7 +2583,6 @@ Use ';' to split multiple entries. Can use wildcard '*'.)QBT_TR[CONTEXT=OptionsD
                     document.getElementById("dblclickDownloadSelect").value = dblclickDownload;
                     document.getElementById("dblclickCompleteSelect").value = dblclickComplete;
                     document.getElementById("dblclickFiltersSelect").value = dblclickFilter;
-                    document.getElementById("confirmTorrentDeletion").checked = pref.confirm_torrent_deletion;
                     document.getElementById("storeSearchJobs").checked = pref.store_search_jobs;
                     document.getElementById("storeSearchJobResults").checked = pref.store_search_job_results;
                     qBittorrent.Preferences.updateStoreSearchJobsEnabled();
@@ -3005,15 +3011,22 @@ Use ';' to split multiple entries. Can use wildcard '*'.)QBT_TR[CONTEXT=OptionsD
                     document.getElementById("i2pOutboundLength").value = pref.i2p_outbound_length;
                     document.getElementById("i2pInboundLengthVariance").value = pref.i2p_inbound_length_variance;
                     document.getElementById("i2pOutboundLengthVariance").value = pref.i2p_outbound_length_variance;
+                    document.getElementById("dashboardSavePreferences").disabled = false;
+                    document.getElementById("preferencesPage").addEventListener("change", (event) => {
+                        if (event.target.closest(".PrefTab") !== null)
+                            document.getElementById("dashboardPreferencesFeedback").textContent = "QBT_TR_JS(Unsaved changes)QBT_TR[CONTEXT=OptionsDialog]";
+                    });
                 }).catch((error) => {
-                    console.error(error);
-                    alert("QBT_TR_JS(Unable to load program preferences, qBittorrent is probably unreachable.)QBT_TR[CONTEXT=HttpServer]");
+                    console.error("Could not load preferences:", error);
+                    document.getElementById("dashboardPreferencesFeedback").textContent =
+                        "QBT_TR_JS(Unable to load program preferences, qBittorrent is probably unreachable.)QBT_TR[CONTEXT=HttpServer]";
                 });
         };
 
         const applyPreferences = () => {
             const settings = {};
             const clientData = {};
+            clientData.saved_locations = window.qBittorrent.SavedLocations.normalize(document.getElementById("savedLocations").value);
             // Validate form data
 
             // Behavior tab
@@ -3037,7 +3050,6 @@ Use ';' to split multiple entries. Can use wildcard '*'.)QBT_TR[CONTEXT=OptionsD
             clientData.dblclick_download = document.getElementById("dblclickDownloadSelect").value;
             clientData.dblclick_complete = document.getElementById("dblclickCompleteSelect").value;
             clientData.dblclick_filter = document.getElementById("dblclickFiltersSelect").value;
-            settings["confirm_torrent_deletion"] = document.getElementById("confirmTorrentDeletion").checked;
             settings["store_search_jobs"] = document.getElementById("storeSearchJobs").checked;
             settings["store_search_job_results"] = document.getElementById("storeSearchJobResults").checked;
             clientData.use_alt_row_colors = document.getElementById("useAltRowColorsInput").checked;
@@ -3584,21 +3596,31 @@ Use ';' to split multiple entries. Can use wildcard '*'.)QBT_TR[CONTEXT=OptionsD
             settings["i2p_inbound_length_variance"] = Number(document.getElementById("i2pInboundLengthVariance").value);
             settings["i2p_outbound_length_variance"] = Number(document.getElementById("i2pOutboundLengthVariance").value);
 
-            // Send data to qBT
+            const saveButton = document.getElementById("dashboardSavePreferences");
+            const feedback = document.getElementById("dashboardPreferencesFeedback");
+            const dialog = document.getElementById("preferencesPage");
+            dialog.setAttribute("aria-busy", "true");
+            document.getElementById("dashboardCancelPreferences").disabled = true;
+            saveButton.disabled = true;
+            feedback.textContent = "QBT_TR_JS(Saving…)QBT_TR[CONTEXT=OptionsDialog]";
             Promise.allSettled([
                 window.parent.qBittorrent.ClientData.set(clientData),
                 window.parent.qBittorrent.Cache.preferences.set(settings)
             ]).then((results) => {
-                if (results.every((result) => result.status === "fulfilled")) {
+                const failures = results.filter(result => result.status === "rejected");
+                if (failures.length === 0) {
                     window.parent.location.reload();
-                    window.parent.qBittorrent.Client.closeWindow(document.getElementById("preferencesPage"));
+                    return;
                 }
-                else {
-                    // keep window open so user can reattempt saving
-                    if (error.name === "ServerError")
-                        alert(`QBT_TR_JS(Error:)QBT_TR[CONTEXT=HttpServer] ${error.message}`);
-                    else
-                        alert("QBT_TR_JS(Unable to save preferences, qBittorrent is probably unreachable.)QBT_TR[CONTEXT=HttpServer]");
+
+                for (const failure of failures)
+                    console.error("Could not save preferences:", failure.reason?.name ?? "Error");
+                if (saveButton.isConnected) {
+                    dialog.removeAttribute("aria-busy");
+                    document.getElementById("dashboardCancelPreferences").disabled = false;
+                    saveButton.disabled = false;
+                    feedback.textContent = "QBT_TR_JS(Unable to save preferences, qBittorrent is probably unreachable.)QBT_TR[CONTEXT=HttpServer]";
+                    saveButton.focus();
                 }
             });
         };
@@ -3656,6 +3678,10 @@ Use ';' to split multiple entries. Can use wildcard '*'.)QBT_TR[CONTEXT=OptionsD
 
             document.getElementById("deleteTorrentFileAfterCheckbox").addEventListener("change", (e) => { updateDeleteCancelledTorrentEnabled(); });
 
+            document.getElementById("dashboardSavePreferences").addEventListener("click", applyPreferences);
+            document.getElementById("dashboardCancelPreferences").addEventListener("click", () => {
+                window.qBittorrent.Client.closeWindow(document.getElementById("preferencesPage"));
+            });
             loadPreferences();
 
             window.qBittorrent.pathAutofill.attachPathAutofill();

@@ -185,20 +185,20 @@ window.qBittorrent.DynamicTable ??= (() => {
 
             this.dynamicTableDiv.addEventListener("keydown", (e) => {
                 const tr = e.target.closest("tr");
-                if (!tr)
+                if ((tr === null) || (tr.rowId === undefined))
                     return;
 
                 switch (e.key) {
                     case "ArrowUp":
                         e.preventDefault();
                         this.selectPreviousRow();
-                        this.dynamicTableDiv.querySelector(".selected").scrollIntoView({ block: "nearest" });
+                        this.dynamicTableDiv.querySelector(".selected")?.scrollIntoView({ block: "nearest" });
                         break;
 
                     case "ArrowDown":
                         e.preventDefault();
                         this.selectNextRow();
-                        this.dynamicTableDiv.querySelector(".selected").scrollIntoView({ block: "nearest" });
+                        this.dynamicTableDiv.querySelector(".selected")?.scrollIntoView({ block: "nearest" });
                         break;
                 }
             });
@@ -373,6 +373,15 @@ window.qBittorrent.DynamicTable ??= (() => {
             }.bind(this);
 
             for (const th of this.getRowCells(this.fixedTableHeader)) {
+                if (th.textContent.trim() !== "")
+                    th.tabIndex = 0;
+                th.addEventListener("keydown", (event) => {
+                    if ((event.key === "Enter") || (event.key === " ")) {
+                        event.preventDefault();
+                        if (!event.repeat)
+                            this.setSortedColumn(th.columnName);
+                    }
+                });
                 th.addEventListener("mousemove", (event) => mouseMoveFn(event));
                 th.addEventListener("mouseout", (event) => mouseOutFn(event));
                 th.addEventListener("touchend", ((event) => onTouch(event)), { passive: true });
@@ -667,7 +676,7 @@ window.qBittorrent.DynamicTable ??= (() => {
                 headerCols[i].style.width = width;
                 headerCols[i].classList.toggle("invisible", !visible);
             }
-            this.setSortedColumnIcon(this.sortedColumn, null, (this.reverseSort === "1"));
+            this.setSortedColumnIcon(this.sortedColumn, (this.reverseSort === "1"));
         }
 
         updateHeader(header) {
@@ -724,12 +733,12 @@ window.qBittorrent.DynamicTable ??= (() => {
                 this.secondaryReverseSort = this.reverseSort;
                 this.sortedColumn = column;
                 this.reverseSort = reverse ?? "0";
-                this.setSortedColumnIcon(column, oldColumn, false);
+                this.setSortedColumnIcon(column, (this.reverseSort === "1"));
             }
             else {
                 // Toggle sort order
                 this.reverseSort = reverse ?? (this.reverseSort === "0" ? "1" : "0");
-                this.setSortedColumnIcon(column, null, (this.reverseSort === "1"));
+                this.setSortedColumnIcon(column, (this.reverseSort === "1"));
             }
             localPreferences.set(`sorted_column_${this.dynamicTableDivId}`, column);
             localPreferences.set(`reverse_sort_${this.dynamicTableDivId}`, this.reverseSort);
@@ -758,22 +767,16 @@ window.qBittorrent.DynamicTable ??= (() => {
             };
         }
 
-        setSortedColumnIcon(newColumn, oldColumn, isReverse) {
-            const getCol = (headerDivId, colName) => {
-                const colElem = document.querySelectorAll(`#${headerDivId} .column_${colName}`);
-                if (colElem.length === 1)
-                    return colElem[0];
-                return null;
-            };
-
-            const colElem = getCol(this.dynamicTableFixedHeaderDivId, newColumn);
-            if (colElem !== null) {
-                colElem.classList.add("sorted");
-                colElem.classList.toggle("reverse", isReverse);
+        setSortedColumnIcon(column, isReverse) {
+            for (const th of this.fixedTableHeader.cells) {
+                const selected = (th.columnName === column);
+                th.classList.toggle("sorted", selected);
+                th.classList.toggle("reverse", selected && isReverse);
+                if (selected)
+                    th.setAttribute("aria-sort", isReverse ? "descending" : "ascending");
+                else
+                    th.removeAttribute("aria-sort");
             }
-            const oldColElem = getCol(this.dynamicTableFixedHeaderDivId, oldColumn);
-            if (oldColElem !== null)
-                oldColElem.classList.remove("sorted", "reverse");
         }
 
         getSelectedRowId() {
@@ -1732,7 +1735,7 @@ window.qBittorrent.DynamicTable ??= (() => {
                     : null;
             }
             catch (e) { // SyntaxError: Invalid regex pattern
-                return filteredRows;
+                return rowsHashes;
             }
 
             for (const row of this.rows.values()) {
@@ -1801,12 +1804,38 @@ window.qBittorrent.DynamicTable ??= (() => {
             });
         }
 
+        #hasSelection = false;
+
+        setRowClass() {
+            super.setRowClass();
+            const hasSelection = (this.selectedRows.length > 0);
+            if (this.#hasSelection === hasSelection)
+                return;
+
+            this.#hasSelection = hasSelection;
+            this.dynamicTableDiv.dispatchEvent(new CustomEvent("torrentselectionchanged", { detail: hasSelection }));
+        }
+
         getCurrentTorrentID() {
             return this.getSelectedRowId();
         }
 
         onSelectedRowChanged() {
             updatePropertiesPanel();
+        }
+
+        selectedActionAvailability() {
+            let start = false;
+            let stop = false;
+            for (const hash of this.selectedRowsIds()) {
+                const state = this.getRow(hash)?.full_data.state;
+                if (state === undefined)
+                    continue;
+                const stopped = state.startsWith("stopped");
+                start ||= stopped || state.startsWith("forced") || (state === "error") || (state === "missingFiles");
+                stop ||= !stopped;
+            }
+            return { start, stop };
         }
 
         isStopped(hash) {

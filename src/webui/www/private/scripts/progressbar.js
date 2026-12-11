@@ -56,6 +56,7 @@ window.qBittorrent.ProgressBar ??= (() => {
         constructor(value) {
             super();
 
+            this.#dark.setAttribute("aria-hidden", "true");
             this.#dark.style.width = "100%";
             this.#dark.style.height = `${ProgressBar.#styles.height}px`;
             this.#dark.style.background = ProgressBar.#styles.darkbg;

@@ -61,11 +61,12 @@ window.qBittorrent.ClientData ??= (() => {
                     method: "POST",
                     body: new URLSearchParams({
                         keys: JSON.stringify(keys)
-                    })
+                    }),
+                    signal: AbortSignal.timeout(12000)
                 })
                 .then(async (response) => {
                     if (!response.ok)
-                        return;
+                        throw new Error(`Could not load client data (HTTP ${response.status})`);
 
                     const data = await response.json();
                     return this.#removeKeyPrefix(data);
@@ -81,7 +82,8 @@ window.qBittorrent.ClientData ??= (() => {
                     method: "POST",
                     body: new URLSearchParams({
                         data: JSON.stringify(data)
-                    })
+                    }),
+                    signal: AbortSignal.timeout(12000)
                 })
                 .then((response) => {
                     if (!response.ok)

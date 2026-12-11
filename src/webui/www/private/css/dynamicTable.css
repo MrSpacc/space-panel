@@ -100,11 +100,17 @@
     display: flex !important;
 }
 
+/* Cell text must fit the height used to position virtual rows. */
 .dynamicTable {
     border-spacing: 0;
+    line-height: 18px;
     padding: 0;
     table-layout: fixed;
     width: 1%;
+}
+
+:root.compact .dynamicTable {
+    line-height: 14px;
 }
 
 .dynamicTable th {

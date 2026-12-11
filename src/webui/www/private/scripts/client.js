@@ -65,6 +65,7 @@ window.qBittorrent.Client ??= (() => {
             "add_new_torrent_dialog_enabled",
             "add_torrent_default_category",
             "add_torrent_separate_dialog_per_torrent",
+            "saved_locations",
             "color_scheme",
             "date_format",
             "dblclick_complete",
@@ -411,6 +412,7 @@ window.addEventListener("DOMContentLoaded", async (event) => {
     window.qBittorrent.LocalPreferences.upgrade();
 
     await window.qBittorrent.Client.initializeClientData();
+    await window.qBittorrent.Client.initializeCaches();
     window.qBittorrent.ColorScheme.update();
     document.documentElement.classList.toggle("compact", clientData.get("display_density") === "compact");
 
@@ -422,17 +424,19 @@ window.addEventListener("DOMContentLoaded", async (event) => {
     let isRssPanelLoaded = false;
 
     const saveColumnSizes = () => {
-        const filters_width = document.getElementById("Filters").getSize().x;
-        localPreferences.set("filters_width", filters_width);
-        const properties_height_rel = document.getElementById("propertiesPanel").getSize().y / Window.getSize().y;
-        localPreferences.set("properties_height_rel", properties_height_rel);
+        const mainColumn = document.getElementById("mainColumn");
+        const propertiesPanel = document.getElementById("propertiesPanel");
+        if ((propertiesPanel === null) || mainColumn.classList.contains("invisible"))
+            return;
+
+        const filtersWidth = document.getElementById("filtersColumn").offsetWidth;
+        if (filtersWidth > 0)
+            localPreferences.set("filters_width", filtersWidth);
+        if (propertiesPanel.offsetHeight > 0)
+            localPreferences.set("properties_height_rel", propertiesPanel.offsetHeight / window.innerHeight);
     };
 
-    window.addEventListener("resize", window.qBittorrent.Misc.createDebounceHandler(500, (e) => {
-        // only save sizes if the columns are visible
-        if (!document.getElementById("mainColumn").classList.contains("invisible"))
-            saveColumnSizes();
-    }));
+    window.addEventListener("resize", window.qBittorrent.Misc.createDebounceHandler(500, saveColumnSizes));
 
     /* MochaUI.Desktop = new MochaUI.Desktop();
     MochaUI.Desktop.desktop.style.background = "#fff";
@@ -492,16 +496,22 @@ window.addEventListener("DOMContentLoaded", async (event) => {
     buildSearchTab();
     buildRssTab();
     buildLogTab();
-    MochaUI.initializeTabs("mainWindowTabsList");
+    const mainTabList = document.getElementById("mainWindowTabsList");
+    const dashboard = window.qBittorrent.Dashboard;
+    for (const tab of mainTabList.querySelectorAll("button[role=tab]")) {
+        const panel = document.getElementById(tab.getAttribute("aria-controls"));
+        panel.setAttribute("role", "tabpanel");
+        panel.setAttribute("aria-labelledby", tab.id);
+    }
 
     const handleFilterSelectionChange = (prevSelectedTorrent, currSelectedTorrent) => {
         // clear properties panels when filter changes (e.g. selected torrent is no longer visible)
         if (prevSelectedTorrent !== currSelectedTorrent) {
-            window.qBittorrent.PropGeneral.clear();
-            window.qBittorrent.PropTrackers.clear();
-            window.qBittorrent.PropPeers.clear();
-            window.qBittorrent.PropWebseeds.clear();
-            window.qBittorrent.PropFiles.clear();
+            window.qBittorrent.PropGeneral?.clear();
+            window.qBittorrent.PropTrackers?.clear();
+            window.qBittorrent.PropPeers?.clear();
+            window.qBittorrent.PropWebseeds?.clear();
+            window.qBittorrent.PropFiles?.clear();
         }
     };
 
@@ -595,6 +605,64 @@ window.addEventListener("DOMContentLoaded", async (event) => {
     });
     initializeWindows();
 
+    const addMenu = document.getElementById("dashboardAddMenu");
+    const commandMenu = document.getElementById("dashboardCommands");
+    const navbar = document.getElementById("desktopNavbar");
+    const commandGroups = [...navbar.querySelectorAll(".dashboardCommandGroup")];
+    const setCommandGroup = (openGroup) => {
+        for (const group of commandGroups) {
+            const open = (group === openGroup);
+            group.setAttribute("aria-expanded", open.toString());
+            group.parentElement.classList.toggle("dashboardCommandOpen", open);
+        }
+    };
+    navbar.addEventListener("click", (event) => {
+        const group = event.target.closest(".dashboardCommandGroup");
+        if (group !== null) {
+            setCommandGroup((group.getAttribute("aria-expanded") === "true") ? null : group);
+            return;
+        }
+
+        const link = event.target.closest("a");
+        if (link?.getAttribute("href") === "#")
+            event.preventDefault();
+    });
+    navbar.addEventListener("click", (event) => {
+        if (event.target.closest("a, #uploadLink") !== null) {
+            commandMenu.querySelector("summary").focus();
+            commandMenu.open = false;
+        }
+    }, { capture: true });
+    commandMenu.addEventListener("toggle", () => {
+        if (!commandMenu.open)
+            setCommandGroup(null);
+    });
+
+    document.getElementById("dashboardUploadButton").addEventListener("click", () => {
+        document.getElementById("fileselectButton").click();
+    });
+    for (const buttonId of ["dashboardUploadButton", "downloadButton"]) {
+        document.getElementById(buttonId).addEventListener("click", () => {
+            addMenu.querySelector("summary").focus();
+            addMenu.open = false;
+        }, { capture: true });
+    }
+
+    for (const menu of [addMenu, commandMenu]) {
+        document.addEventListener("click", (event) => {
+            if (menu.open && !menu.contains(event.target) && (event.target.id !== "dashboardEmptyAddLink"))
+                menu.open = false;
+        });
+        menu.addEventListener("keydown", (event) => {
+            if ((event.key === "Escape") && menu.open) {
+                event.preventDefault();
+                event.stopPropagation();
+                menu.open = false;
+                menu.querySelector("summary").focus();
+            }
+        });
+    }
+
     // Show Top Toolbar is enabled by default
     let showTopToolbar = (clientData.get("show_top_toolbar") ?? true) === true;
     if (!showTopToolbar) {
@@ -609,13 +677,15 @@ window.addEventListener("DOMContentLoaded", async (event) => {
         document.getElementById("desktopFooterWrapper").classList.add("invisible");
     }
 
-    // Show Filters Sidebar is enabled by default
-    let showFiltersSidebar = (clientData.get("show_filters_sidebar") ?? true) === true;
-    if (!showFiltersSidebar) {
-        document.getElementById("showFiltersSidebarLink").firstElementChild.style.visibility = "hidden";
-        document.getElementById("filtersColumn").classList.add("invisible");
-        document.getElementById("filtersColumn_handle").classList.add("invisible");
-    }
+    // On narrow screens, leave more room for the torrent list until filters are opened.
+    let showFiltersSidebar = (clientData.get("show_filters_sidebar") ?? !window.matchMedia("(max-width: 640px)").matches) === true;
+    const setFiltersSidebarVisible = (visible) => {
+        document.getElementById("filtersColumn").classList.toggle("invisible", !visible);
+        document.getElementById("filtersColumn_handle").classList.toggle("invisible", !visible);
+        document.getElementById("dashboardFiltersButton").setAttribute("aria-expanded", visible.toString());
+    };
+    document.getElementById("showFiltersSidebarLink").firstElementChild.style.visibility = showFiltersSidebar ? "visible" : "hidden";
+    setFiltersSidebarVisible(showFiltersSidebar);
 
     let speedInTitle = clientData.get("speed_in_browser_title_bar") === true;
     if (!speedInTitle)
@@ -1024,223 +1094,260 @@ window.addEventListener("DOMContentLoaded", async (event) => {
 
     let syncMainDataTimeoutID = -1;
     let syncRequestInProgress = false;
-    const syncMainData = () => {
+    let transferListReady = false;
+    let sessionNeedsLogin = false;
+    const syncStatus = document.getElementById("dashboardSyncStatus");
+    const syncMessage = (state, message) => {
+        syncStatus.dataset.state = state;
+        if (syncStatus.textContent !== message)
+            syncStatus.textContent = message;
+        document.getElementById("torrentsTableDiv").dataset.syncState = state;
+        document.getElementById("error_div").textContent = (state === "error") ? message : "";
+    };
+    const selectionButtons = [...document.querySelectorAll("#startButton, #stopButton, #deleteButton, #queueingButtons button")];
+    const updateSelectionActions = (hasSelection) => {
+        const transfersActive = document.getElementById("transfersTabButton").getAttribute("aria-selected") === "true";
+        const disabled = !hasSelection || !transfersActive;
+        for (const button of selectionButtons)
+            button.disabled = disabled;
+    };
+
+    const syncMainData = async () => {
         syncRequestInProgress = true;
-        const url = new URL("api/v2/sync/maindata", window.location);
-        url.search = new URLSearchParams({
-            rid: syncMainDataLastResponseId
-        });
-        fetch(url, {
-                method: "GET",
-                cache: "no-store"
-            })
-            .then(async (response) => {
-                    if (response.ok) {
-                        document.getElementById("error_div").textContent = "";
+        let nextDelay;
+        try {
+            const url = new URL("api/v2/sync/maindata", window.location);
+            url.search = new URLSearchParams({ rid: syncMainDataLastResponseId });
+            const response = await fetch(url, {
+                cache: "no-store",
+                signal: AbortSignal.timeout(12000)
+            });
+            if ((response.status === 401) || (response.status === 403)) {
+                sessionNeedsLogin = true;
+                syncMessage("error", "QBT_TR_JS(Access denied. Reload the page to sign in again.)QBT_TR[CONTEXT=HttpServer]");
+                return;
+            }
+            if (!response.ok)
+                throw new Error(`Sync failed (HTTP ${response.status})`);
 
-                        const responseJSON = await response.json();
+            const responseJSON = await response.json();
 
-                        clearTimeout(torrentsFilterInputTimer);
-                        torrentsFilterInputTimer = -1;
+            let torrentsTableSelectedRows;
+            let updateStatuses = false;
+            let updateCategories = false;
+            let updateTags = false;
+            let updateTrackers = false;
+            let updateTorrents = false;
+            const fullUpdate = (responseJSON["full_update"] === true);
+            if (fullUpdate) {
+                torrentsTableSelectedRows = torrentsTable.selectedRowsIds();
+                updateStatuses = true;
+                updateCategories = true;
+                updateTags = true;
+                updateTrackers = true;
+                updateTorrents = true;
+                torrentsTable.clear();
+                window.qBittorrent.Client.categoryMap.clear();
+                window.qBittorrent.Client.tagMap.clear();
+                trackerMap.clear();
+            }
+            if (responseJSON["categories"]) {
+                for (const responseName in responseJSON["categories"]) {
+                    if (!Object.hasOwn(responseJSON["categories"], responseName))
+                        continue;
 
-                        let torrentsTableSelectedRows;
-                        let updateStatuses = false;
-                        let updateCategories = false;
-                        let updateTags = false;
-                        let updateTrackers = false;
-                        let updateTorrents = false;
-                        const fullUpdate = (responseJSON["full_update"] === true);
-                        if (fullUpdate) {
-                            torrentsTableSelectedRows = torrentsTable.selectedRowsIds();
-                            updateStatuses = true;
-                            updateCategories = true;
-                            updateTags = true;
-                            updateTrackers = true;
-                            updateTorrents = true;
-                            torrentsTable.clear();
-                            window.qBittorrent.Client.categoryMap.clear();
-                            window.qBittorrent.Client.tagMap.clear();
-                            trackerMap.clear();
-                        }
-                        if (responseJSON["rid"])
-                            syncMainDataLastResponseId = responseJSON["rid"];
-                        if (responseJSON["categories"]) {
-                            for (const responseName in responseJSON["categories"]) {
-                                if (!Object.hasOwn(responseJSON["categories"], responseName))
-                                    continue;
-
-                                const responseData = responseJSON["categories"][responseName];
-                                const categoryData = window.qBittorrent.Client.categoryMap.get(responseName);
-                                if (categoryData === undefined) {
-                                    window.qBittorrent.Client.categoryMap.set(responseName, {
-                                        savePath: responseData.savePath,
-                                        downloadPath: responseData.download_path ?? null,
-                                        ratioLimit: responseData.ratio_limit,
-                                        seedingTimeLimit: responseData.seeding_time_limit,
-                                        inactiveSeedingTimeLimit: responseData.inactive_seeding_time_limit,
-                                        shareLimitAction: responseData.share_limit_action,
-                                        shareLimitsMode: responseData.share_limits_mode,
-                                        torrents: new Set()
-                                    });
-                                }
-                                else {
-                                    if (responseData.savePath !== undefined)
-                                        categoryData.savePath = responseData.savePath;
-                                    if (responseData.download_path !== undefined)
-                                        categoryData.downloadPath = responseData.download_path;
-                                    if (responseData.ratio_limit !== undefined)
-                                        categoryData.ratioLimit = responseData.ratio_limit;
-                                    if (responseData.seeding_time_limit !== undefined)
-                                        categoryData.seedingTimeLimit = responseData.seeding_time_limit;
-                                    if (responseData.inactive_seeding_time_limit !== undefined)
-                                        categoryData.inactiveSeedingTimeLimit = responseData.inactive_seeding_time_limit;
-                                    if (responseData.share_limit_action !== undefined)
-                                        categoryData.shareLimitAction = responseData.share_limit_action;
-                                    if (responseData.share_limits_mode !== undefined)
-                                        categoryData.shareLimitsMode = responseData.share_limits_mode;
-                                }
-                            }
-                            updateCategories = true;
-                        }
-                        if (responseJSON["categories_removed"]) {
-                            for (const category of responseJSON["categories_removed"])
-                                window.qBittorrent.Client.categoryMap.delete(category);
-                            updateCategories = true;
-                        }
-                        if (responseJSON["tags"]) {
-                            for (const tag of responseJSON["tags"]) {
-                                if (!window.qBittorrent.Client.tagMap.has(tag))
-                                    window.qBittorrent.Client.tagMap.set(tag, new Set());
-                            }
-                            updateTags = true;
-                        }
-                        if (responseJSON["tags_removed"]) {
-                            for (const tag of responseJSON["tags_removed"])
-                                window.qBittorrent.Client.tagMap.delete(tag);
-                            updateTags = true;
-                        }
-                        if (responseJSON["trackers"]) {
-                            for (const [tracker, torrents] of Object.entries(responseJSON["trackers"])) {
-                                const host = window.qBittorrent.Misc.getHost(tracker);
-
-                                let trackerListItem = trackerMap.get(host);
-                                if (trackerListItem === undefined) {
-                                    trackerListItem = new Map();
-                                    trackerMap.set(host, trackerListItem);
-                                }
-                                trackerListItem.set(tracker, new Set(torrents));
-                            }
-                            updateTrackers = true;
-                        }
-                        if (responseJSON["trackers_removed"]) {
-                            for (let i = 0; i < responseJSON["trackers_removed"].length; ++i) {
-                                const tracker = responseJSON["trackers_removed"][i];
-                                const host = window.qBittorrent.Misc.getHost(tracker);
-
-                                const trackerTorrentMap = trackerMap.get(host);
-                                if (trackerTorrentMap !== undefined) {
-                                    trackerTorrentMap.delete(tracker);
-                                    // Remove unused trackers
-                                    if (trackerTorrentMap.size === 0) {
-                                        trackerMap.delete(host);
-                                        if (selectedTracker === host) {
-                                            selectedTracker = TRACKERS_ALL;
-                                            localPreferences.set("selected_tracker", selectedTracker);
-                                        }
-                                    }
-                                }
-                            }
-                            updateTrackers = true;
-                        }
-                        if (responseJSON["torrents"]) {
-                            for (const key in responseJSON["torrents"]) {
-                                if (!Object.hasOwn(responseJSON["torrents"], key))
-                                    continue;
-
-                                responseJSON["torrents"][key]["hash"] = key;
-                                responseJSON["torrents"][key]["rowId"] = key;
-                                if (responseJSON["torrents"][key]["state"]) {
-                                    const state = responseJSON["torrents"][key]["state"];
-                                    responseJSON["torrents"][key]["status"] = state;
-                                    responseJSON["torrents"][key]["_statusOrder"] = statusSortOrder[state];
-                                    updateStatuses = true;
-                                }
-                                torrentsTable.updateRowData(responseJSON["torrents"][key]);
-                                if (addTorrentToCategoryList(responseJSON["torrents"][key]))
-                                    updateCategories = true;
-                                if (addTorrentToTagList(responseJSON["torrents"][key]))
-                                    updateTags = true;
-                                updateTrackers = true;
-                                updateTorrents = true;
-                            }
-                        }
-                        if (responseJSON["torrents_removed"]) {
-                            for (const hash of responseJSON["torrents_removed"]) {
-                                torrentsTable.removeRow(hash);
-                                removeTorrentFromCategoryList(hash);
-                                updateCategories = true; // Always to update All category
-                                removeTorrentFromTagList(hash);
-                                updateTags = true; // Always to update All tag
-                                updateTrackers = true;
-                            }
-                            updateTorrents = true;
-                            updateStatuses = true;
-                        }
-
-                        // don't update the table unnecessarily
-                        if (updateTorrents)
-                            torrentsTable.updateTable(fullUpdate);
-
-                        if (responseJSON["server_state"]) {
-                            const tmp = responseJSON["server_state"];
-                            for (const k in tmp) {
-                                if (!Object.hasOwn(tmp, k))
-                                    continue;
-                                serverState[k] = tmp[k];
-                            }
-                            processServerState();
-                        }
-
-                        if (updateStatuses)
-                            updateFiltersList();
-
-                        if (updateCategories) {
-                            updateCategoryList();
-                            window.qBittorrent.TransferList.contextMenu.updateCategoriesSubMenu(window.qBittorrent.Client.categoryMap);
-                        }
-                        if (updateTags) {
-                            updateTagList();
-                            window.qBittorrent.TransferList.contextMenu.updateTagsSubMenu(window.qBittorrent.Client.tagMap);
-                        }
-                        if (updateTrackers)
-                            updateTrackerList();
-
-                        if (fullUpdate)
-                            // re-select previously selected rows
-                            torrentsTable.reselectRows(torrentsTableSelectedRows);
+                    const responseData = responseJSON["categories"][responseName];
+                    const categoryData = window.qBittorrent.Client.categoryMap.get(responseName);
+                    if (categoryData === undefined) {
+                        window.qBittorrent.Client.categoryMap.set(responseName, {
+                            savePath: responseData.savePath,
+                            downloadPath: responseData.download_path ?? null,
+                            ratioLimit: responseData.ratio_limit,
+                            seedingTimeLimit: responseData.seeding_time_limit,
+                            inactiveSeedingTimeLimit: responseData.inactive_seeding_time_limit,
+                            shareLimitAction: responseData.share_limit_action,
+                            shareLimitsMode: responseData.share_limits_mode,
+                            torrents: new Set()
+                        });
                     }
+                    else {
+                        if (responseData.savePath !== undefined)
+                            categoryData.savePath = responseData.savePath;
+                        if (responseData.download_path !== undefined)
+                            categoryData.downloadPath = responseData.download_path;
+                        if (responseData.ratio_limit !== undefined)
+                            categoryData.ratioLimit = responseData.ratio_limit;
+                        if (responseData.seeding_time_limit !== undefined)
+                            categoryData.seedingTimeLimit = responseData.seeding_time_limit;
+                        if (responseData.inactive_seeding_time_limit !== undefined)
+                            categoryData.inactiveSeedingTimeLimit = responseData.inactive_seeding_time_limit;
+                        if (responseData.share_limit_action !== undefined)
+                            categoryData.shareLimitAction = responseData.share_limit_action;
+                        if (responseData.share_limits_mode !== undefined)
+                            categoryData.shareLimitsMode = responseData.share_limits_mode;
+                    }
+                }
+                updateCategories = true;
+            }
+            if (responseJSON["categories_removed"]) {
+                for (const category of responseJSON["categories_removed"])
+                    window.qBittorrent.Client.categoryMap.delete(category);
+                updateCategories = true;
+            }
+            if (responseJSON["tags"]) {
+                for (const tag of responseJSON["tags"]) {
+                    if (!window.qBittorrent.Client.tagMap.has(tag))
+                        window.qBittorrent.Client.tagMap.set(tag, new Set());
+                }
+                updateTags = true;
+            }
+            if (responseJSON["tags_removed"]) {
+                for (const tag of responseJSON["tags_removed"])
+                    window.qBittorrent.Client.tagMap.delete(tag);
+                updateTags = true;
+            }
+            if (responseJSON["trackers"]) {
+                for (const [tracker, torrents] of Object.entries(responseJSON["trackers"])) {
+                    const host = window.qBittorrent.Misc.getHost(tracker);
 
-                    syncRequestInProgress = false;
-                    syncData(window.qBittorrent.Client.getSyncMainDataInterval());
-                },
-                (error) => {
-                    const errorDiv = document.getElementById("error_div");
-                    if (errorDiv)
-                        errorDiv.textContent = "QBT_TR_JS(qBittorrent client is not reachable)QBT_TR[CONTEXT=HttpServer]";
-                    syncRequestInProgress = false;
-                    syncData(document.hidden
-                        ? (window.qBittorrent.Cache.preferences.get().web_ui_session_timeout * 1000) / 2
-                        : 2000);
-                });
+                    let trackerListItem = trackerMap.get(host);
+                    if (trackerListItem === undefined) {
+                        trackerListItem = new Map();
+                        trackerMap.set(host, trackerListItem);
+                    }
+                    trackerListItem.set(tracker, new Set(torrents));
+                }
+                updateTrackers = true;
+            }
+            if (responseJSON["trackers_removed"]) {
+                for (let i = 0; i < responseJSON["trackers_removed"].length; ++i) {
+                    const tracker = responseJSON["trackers_removed"][i];
+                    const host = window.qBittorrent.Misc.getHost(tracker);
+
+                    const trackerTorrentMap = trackerMap.get(host);
+                    if (trackerTorrentMap !== undefined) {
+                        trackerTorrentMap.delete(tracker);
+                        // Remove unused trackers
+                        if (trackerTorrentMap.size === 0) {
+                            trackerMap.delete(host);
+                            if (selectedTracker === host) {
+                                selectedTracker = TRACKERS_ALL;
+                                localPreferences.set("selected_tracker", selectedTracker);
+                            }
+                        }
+                    }
+                }
+                updateTrackers = true;
+            }
+            if (responseJSON["torrents"]) {
+                for (const key in responseJSON["torrents"]) {
+                    if (!Object.hasOwn(responseJSON["torrents"], key))
+                        continue;
+
+                    responseJSON["torrents"][key]["hash"] = key;
+                    responseJSON["torrents"][key]["rowId"] = key;
+                    if (responseJSON["torrents"][key]["state"]) {
+                        const state = responseJSON["torrents"][key]["state"];
+                        responseJSON["torrents"][key]["status"] = state;
+                        responseJSON["torrents"][key]["_statusOrder"] = statusSortOrder[state];
+                        updateStatuses = true;
+                    }
+                    torrentsTable.updateRowData(responseJSON["torrents"][key]);
+                    if (addTorrentToCategoryList(responseJSON["torrents"][key]))
+                        updateCategories = true;
+                    if (addTorrentToTagList(responseJSON["torrents"][key]))
+                        updateTags = true;
+                    updateTrackers = true;
+                    updateTorrents = true;
+                }
+            }
+            if (responseJSON["torrents_removed"]) {
+                for (const hash of responseJSON["torrents_removed"]) {
+                    torrentsTable.removeRow(hash);
+                    removeTorrentFromCategoryList(hash);
+                    updateCategories = true; // Always to update All category
+                    removeTorrentFromTagList(hash);
+                    updateTags = true; // Always to update All tag
+                    updateTrackers = true;
+                }
+                updateTorrents = true;
+                updateStatuses = true;
+            }
+
+            // don't update the table unnecessarily
+            if (updateTorrents)
+                torrentsTable.updateTable(fullUpdate);
+
+            const table = document.getElementById("torrentsTableDiv");
+            table.toggleAttribute("data-has-torrents", torrentsTable.getRowSize() > 0);
+            document.getElementById("dashboardActiveCount").textContent = torrentsTable.getFilteredTorrentsNumber("active", CATEGORIES_ALL, TAGS_ALL, TRACKERS_ALL);
+
+            if (responseJSON["server_state"]) {
+                const tmp = responseJSON["server_state"];
+                for (const k in tmp) {
+                    if (!Object.hasOwn(tmp, k))
+                        continue;
+                    serverState[k] = tmp[k];
+                }
+            }
+            processServerState();
+
+            if (updateStatuses)
+                updateFiltersList();
+
+            if (updateCategories) {
+                updateCategoryList();
+                window.qBittorrent.TransferList.contextMenu.updateCategoriesSubMenu(window.qBittorrent.Client.categoryMap);
+            }
+            if (updateTags) {
+                updateTagList();
+                window.qBittorrent.TransferList.contextMenu.updateTagsSubMenu(window.qBittorrent.Client.tagMap);
+            }
+            if (updateTrackers)
+                updateTrackerList();
+
+            if (fullUpdate && (torrentsTableSelectedRows.length > 0)) {
+                const visibleRows = new Set(torrentsTable.getFilteredAndSortedRows().map(row => row.rowId));
+                torrentsTable.reselectRows(torrentsTableSelectedRows.filter(id => visibleRows.has(id)));
+            }
+
+            syncMainDataLastResponseId = responseJSON["rid"] ?? 0;
+            const connectionText = document.getElementById("connectionStatus").alt;
+            syncStatus.dataset.connection = serverState.connection_status ?? "";
+            syncMessage("ready", connectionText);
+            nextDelay = window.qBittorrent.Client.getSyncMainDataInterval();
+        }
+        catch (error) {
+            syncMainDataLastResponseId = 0;
+            console.error("Could not synchronize qBittorrent WebUI:", error);
+            const message = (error.name === "TimeoutError")
+                ? "QBT_TR_JS(The request timed out. Reconnecting…)QBT_TR[CONTEXT=HttpServer]"
+                : "QBT_TR_JS(qBittorrent client is not reachable)QBT_TR[CONTEXT=HttpServer]";
+            syncMessage("error", message);
+            nextDelay = 2000;
+        }
+        finally {
+            if (syncStatus.dataset.state === "error") {
+                for (const id of ["dashboardDownloadSpeed", "dashboardUploadSpeed", "dashboardActiveCount",
+                    "dashboardFreeSpace", "DlInfos", "UpInfos", "freeSpaceOnDisk"])
+                    document.getElementById(id).textContent = "—";
+            }
+
+            syncRequestInProgress = false;
+            if (nextDelay !== undefined)
+                syncData(Number.isFinite(nextDelay) ? nextDelay : 2000);
+        }
     };
 
     updateMainData = () => {
-        torrentsTable.updateTable();
-        syncData(100);
+        if (transferListReady) {
+            torrentsTable.updateTable();
+            syncData(100);
+        }
     };
 
     const syncData = (delay) => {
-        if (syncRequestInProgress)
+        if (!transferListReady || syncRequestInProgress || sessionNeedsLogin)
             return;
 
         clearTimeout(syncMainDataTimeoutID);
@@ -1253,16 +1360,23 @@ window.addEventListener("DOMContentLoaded", async (event) => {
     };
 
     const processServerState = () => {
-        let transfer_info = window.qBittorrent.Misc.friendlyUnit(serverState.dl_info_speed, true);
-        if (serverState.dl_rate_limit > 0)
-            transfer_info += ` [${window.qBittorrent.Misc.friendlyUnit(serverState.dl_rate_limit, true)}]`;
-        transfer_info += ` (${window.qBittorrent.Misc.friendlyUnit(serverState.dl_info_data, false)})`;
-        document.getElementById("DlInfos").textContent = transfer_info;
-        transfer_info = window.qBittorrent.Misc.friendlyUnit(serverState.up_info_speed, true);
-        if (serverState.up_rate_limit > 0)
-            transfer_info += ` [${window.qBittorrent.Misc.friendlyUnit(serverState.up_rate_limit, true)}]`;
-        transfer_info += ` (${window.qBittorrent.Misc.friendlyUnit(serverState.up_info_data, false)})`;
-        document.getElementById("UpInfos").textContent = transfer_info;
+        const formatSpeed = (value) => Number.isFinite(value) ? window.qBittorrent.Misc.friendlyUnit(value, true) : "—";
+        const formatSize = (value) => (Number.isFinite(value) && (value >= 0)) ? window.qBittorrent.Misc.friendlyUnit(value) : "—";
+        const downloadSpeed = formatSpeed(serverState.dl_info_speed);
+        const uploadSpeed = formatSpeed(serverState.up_info_speed);
+        const freeSpace = formatSize(serverState.free_space_on_disk);
+        const transferInfo = (speed, limit, total) => {
+            if (speed === "—")
+                return speed;
+            const configuredLimit = (limit > 0) ? ` [${formatSpeed(limit)}]` : "";
+            return `${speed}${configuredLimit} (${formatSize(total)})`;
+        };
+
+        document.getElementById("dashboardDownloadSpeed").textContent = downloadSpeed;
+        document.getElementById("dashboardUploadSpeed").textContent = uploadSpeed;
+        document.getElementById("dashboardFreeSpace").textContent = freeSpace;
+        document.getElementById("DlInfos").textContent = transferInfo(downloadSpeed, serverState.dl_rate_limit, serverState.dl_info_data);
+        document.getElementById("UpInfos").textContent = transferInfo(uploadSpeed, serverState.up_rate_limit, serverState.up_info_data);
 
         let titlePrefix = "";
         if (serverState.session_state) {
@@ -1270,18 +1384,18 @@ window.addEventListener("DOMContentLoaded", async (event) => {
         }
         else if (speedInTitle) {
             titlePrefix = "QBT_TR_JS([D: %1, U: %2])QBT_TR[CONTEXT=MainWindow] "
-                .replace("%1", window.qBittorrent.Misc.friendlyUnit(serverState.dl_info_speed, true))
-                .replace("%2", window.qBittorrent.Misc.friendlyUnit(serverState.up_info_speed, true));
+                .replace("%1", downloadSpeed)
+                .replace("%2", uploadSpeed);
         }
 
         document.title = titlePrefix + window.qBittorrent.Client.mainTitle();
 
-        document.getElementById("freeSpaceOnDisk").textContent = "QBT_TR_JS(Free space: %1)QBT_TR[CONTEXT=HttpServer]".replace("%1", window.qBittorrent.Misc.friendlyUnit(serverState.free_space_on_disk));
+        document.getElementById("freeSpaceOnDisk").textContent = "QBT_TR_JS(Free space: %1)QBT_TR[CONTEXT=HttpServer]".replace("%1", freeSpace);
 
         const externalIPsElement = document.getElementById("externalIPs");
         if (window.qBittorrent.Cache.preferences.get().status_bar_external_ip) {
-            const lastExternalAddressV4 = serverState.last_external_address_v4;
-            const lastExternalAddressV6 = serverState.last_external_address_v6;
+            const lastExternalAddressV4 = serverState.last_external_address_v4 ?? "";
+            const lastExternalAddressV6 = serverState.last_external_address_v6 ?? "";
             const hasIPv4Address = lastExternalAddressV4 !== "";
             const hasIPv6Address = lastExternalAddressV6 !== "";
             let lastExternalAddressLabel = "QBT_TR_JS(External IP: N/A)QBT_TR[CONTEXT=HttpServer]";
@@ -1301,7 +1415,7 @@ window.addEventListener("DOMContentLoaded", async (event) => {
         }
 
         const dhtElement = document.getElementById("DHTNodes");
-        if (window.qBittorrent.Cache.preferences.get().dht) {
+        if (window.qBittorrent.Cache.preferences.get().dht && Number.isFinite(serverState.dht_nodes)) {
             dhtElement.textContent = "QBT_TR_JS(DHT: %1 nodes)QBT_TR[CONTEXT=StatusBar]".replace("%1", serverState.dht_nodes);
             dhtElement.classList.remove("invisible");
             dhtElement.previousElementSibling.classList.remove("invisible");
@@ -1328,8 +1442,10 @@ window.addEventListener("DOMContentLoaded", async (event) => {
                 break;
             default:
                 document.getElementById("connectionStatus").src = "images/disconnected.svg";
-                document.getElementById("connectionStatus").alt = "QBT_TR_JS(Connection status: Disconnected)QBT_TR[CONTEXT=MainWindow]";
-                document.getElementById("connectionStatus").title = "QBT_TR_JS(Connection status: Disconnected)QBT_TR[CONTEXT=MainWindow]";
+                document.getElementById("connectionStatus").alt = (serverState.connection_status === "disconnected")
+                    ? "QBT_TR_JS(Connection status: Disconnected)QBT_TR[CONTEXT=MainWindow]"
+                    : "—";
+                document.getElementById("connectionStatus").title = document.getElementById("connectionStatus").alt;
                 break;
         }
 
@@ -1360,7 +1476,7 @@ window.addEventListener("DOMContentLoaded", async (event) => {
             updateAltSpeedIcon(alternativeSpeedLimits);
         }
 
-        serverSyncMainDataInterval = Math.max(serverState.refresh_interval, 500);
+        serverSyncMainDataInterval = Math.max(serverState.refresh_interval ?? 2000, 500);
     };
 
     const updateAltSpeedIcon = (enabled) => {
@@ -1448,21 +1564,15 @@ window.addEventListener("DOMContentLoaded", async (event) => {
         registerMagnetHandler();
     });
 
-    document.getElementById("showFiltersSidebarLink").addEventListener("click", (e) => {
+    const toggleFiltersSidebar = () => {
         showFiltersSidebar = !showFiltersSidebar;
         clientData.set({ show_filters_sidebar: showFiltersSidebar }).catch(console.error);
-        if (showFiltersSidebar) {
-            document.getElementById("showFiltersSidebarLink").firstElementChild.style.visibility = "visible";
-            document.getElementById("filtersColumn").classList.remove("invisible");
-            document.getElementById("filtersColumn_handle").classList.remove("invisible");
-        }
-        else {
-            document.getElementById("showFiltersSidebarLink").firstElementChild.style.visibility = "hidden";
-            document.getElementById("filtersColumn").classList.add("invisible");
-            document.getElementById("filtersColumn_handle").classList.add("invisible");
-        }
+        document.getElementById("showFiltersSidebarLink").firstElementChild.style.visibility = showFiltersSidebar ? "visible" : "hidden";
+        setFiltersSidebarVisible(showFiltersSidebar && !document.getElementById("mainColumn").classList.contains("invisible"));
         MochaUI.Desktop.setDesktopSize();
-    });
+    };
+    document.getElementById("showFiltersSidebarLink").addEventListener("click", toggleFiltersSidebar);
+    document.getElementById("dashboardFiltersButton").addEventListener("click", toggleFiltersSidebar);
 
     document.getElementById("speedInBrowserTitleBarLink").addEventListener("click", (e) => {
         speedInTitle = !speedInTitle;
@@ -1493,51 +1603,19 @@ window.addEventListener("DOMContentLoaded", async (event) => {
     });
 
     const updateTabDisplay = () => {
-        if (window.qBittorrent.Client.isShowRssReader()) {
-            document.getElementById("showRssReaderLink").firstElementChild.style.visibility = "visible";
-            document.getElementById("mainWindowTabs").classList.remove("invisible");
-            document.getElementById("rssTabLink").classList.remove("invisible");
-            if (!MochaUI.Panels.instances.RssPanel)
-                addRssPanel();
+        for (const [tabId, viewLink, panelName, enabled, addPanel] of [
+            ["rssTabButton", "showRssReaderLink", "RssPanel", window.qBittorrent.Client.isShowRssReader(), addRssPanel],
+            ["searchTabButton", "showSearchEngineLink", "SearchPanel", window.qBittorrent.Client.isShowSearchEngine(), addSearchPanel],
+            ["logTabButton", "showLogViewerLink", "LogPanel", window.qBittorrent.Client.isShowLogViewer(), addLogPanel]
+        ]) {
+            document.getElementById(viewLink).firstElementChild.style.visibility = enabled ? "visible" : "hidden";
+            const tab = document.getElementById(tabId);
+            tab.setAttribute("aria-disabled", (!enabled).toString());
+            if (enabled && !MochaUI.Panels.instances[panelName])
+                addPanel();
+            if (!enabled && (tab.getAttribute("aria-selected") === "true"))
+                document.getElementById("transfersTabButton").click();
         }
-        else {
-            document.getElementById("showRssReaderLink").firstElementChild.style.visibility = "hidden";
-            document.getElementById("rssTabLink").classList.add("invisible");
-            if (document.getElementById("rssTabLink").classList.contains("selected"))
-                document.getElementById("transfersTabLink").click();
-        }
-
-        if (window.qBittorrent.Client.isShowSearchEngine()) {
-            document.getElementById("showSearchEngineLink").firstElementChild.style.visibility = "visible";
-            document.getElementById("mainWindowTabs").classList.remove("invisible");
-            document.getElementById("searchTabLink").classList.remove("invisible");
-            if (!MochaUI.Panels.instances.SearchPanel)
-                addSearchPanel();
-        }
-        else {
-            document.getElementById("showSearchEngineLink").firstElementChild.style.visibility = "hidden";
-            document.getElementById("searchTabLink").classList.add("invisible");
-            if (document.getElementById("searchTabLink").classList.contains("selected"))
-                document.getElementById("transfersTabLink").click();
-        }
-
-        if (window.qBittorrent.Client.isShowLogViewer()) {
-            document.getElementById("showLogViewerLink").firstElementChild.style.visibility = "visible";
-            document.getElementById("mainWindowTabs").classList.remove("invisible");
-            document.getElementById("logTabLink").classList.remove("invisible");
-            if (!MochaUI.Panels.instances.LogPanel)
-                addLogPanel();
-        }
-        else {
-            document.getElementById("showLogViewerLink").firstElementChild.style.visibility = "hidden";
-            document.getElementById("logTabLink").classList.add("invisible");
-            if (document.getElementById("logTabLink").classList.contains("selected"))
-                document.getElementById("transfersTabLink").click();
-        }
-
-        // display no tabs
-        if (!window.qBittorrent.Client.isShowRssReader() && !window.qBittorrent.Client.isShowSearchEngine() && !window.qBittorrent.Client.isShowLogViewer())
-            document.getElementById("mainWindowTabs").classList.add("invisible");
     };
 
     document.getElementById("StatisticsLink").addEventListener("click", (event) => { StatisticsLinkFN(); });
@@ -1545,13 +1623,10 @@ window.addEventListener("DOMContentLoaded", async (event) => {
     // main window tabs
 
     const showTransfersTab = () => {
-        const showFiltersSidebar = (clientData.get("show_filters_sidebar") ?? true) === true;
-        if (showFiltersSidebar) {
-            document.getElementById("filtersColumn").classList.remove("invisible");
-            document.getElementById("filtersColumn_handle").classList.remove("invisible");
-        }
+        setFiltersSidebarVisible(showFiltersSidebar);
         document.getElementById("mainColumn").classList.remove("invisible");
         document.getElementById("torrentsFilterToolbar").classList.remove("invisible");
+        document.getElementById("dashboardMetrics").classList.remove("invisible");
 
         customSyncMainDataInterval = null;
         syncData(100);
@@ -1564,10 +1639,10 @@ window.addEventListener("DOMContentLoaded", async (event) => {
     };
 
     const hideTransfersTab = () => {
-        document.getElementById("filtersColumn").classList.add("invisible");
-        document.getElementById("filtersColumn_handle").classList.add("invisible");
+        setFiltersSidebarVisible(false);
         document.getElementById("mainColumn").classList.add("invisible");
         document.getElementById("torrentsFilterToolbar").classList.add("invisible");
+        document.getElementById("dashboardMetrics").classList.add("invisible");
         MochaUI.Desktop.setDesktopSize();
     };
 
@@ -1575,16 +1650,19 @@ window.addEventListener("DOMContentLoaded", async (event) => {
         let searchTabInitialized = false;
 
         return () => {
-            // we must wait until the panel is fully loaded before proceeding.
-            // this include's the panel's custom js, which is loaded via MochaUI.Panel's 'require' field.
-            // MochaUI loads these files asynchronously and thus all required libs may not be available immediately
+            if (document.getElementById("searchTabButton").getAttribute("aria-selected") !== "true")
+                return;
+
             if (!isSearchPanelLoaded) {
-                setTimeout(() => {
-                    showSearchTab();
-                }, 100);
+                document.getElementById("dashboardTabNotice").textContent = "QBT_TR_JS(Loading…)QBT_TR[CONTEXT=HttpServer]";
+                document.getElementById("searchTabColumn").classList.remove("invisible");
+                hideTransfersTab();
+                hideRssTab();
+                hideLogTab();
                 return;
             }
 
+            document.getElementById("dashboardTabNotice").textContent = "";
             if (!searchTabInitialized) {
                 window.qBittorrent.Search.init();
                 searchTabInitialized = true;
@@ -1609,16 +1687,19 @@ window.addEventListener("DOMContentLoaded", async (event) => {
         let rssTabInitialized = false;
 
         return () => {
-            // we must wait until the panel is fully loaded before proceeding.
-            // this include's the panel's custom js, which is loaded via MochaUI.Panel's 'require' field.
-            // MochaUI loads these files asynchronously and thus all required libs may not be available immediately
+            if (document.getElementById("rssTabButton").getAttribute("aria-selected") !== "true")
+                return;
+
             if (!isRssPanelLoaded) {
-                setTimeout(() => {
-                    showRssTab();
-                }, 100);
+                document.getElementById("dashboardTabNotice").textContent = "QBT_TR_JS(Loading…)QBT_TR[CONTEXT=HttpServer]";
+                document.getElementById("rssTabColumn").classList.remove("invisible");
+                hideTransfersTab();
+                hideSearchTab();
+                hideLogTab();
                 return;
             }
 
+            document.getElementById("dashboardTabNotice").textContent = "";
             if (!rssTabInitialized) {
                 window.qBittorrent.Rss.init();
                 rssTabInitialized = true;
@@ -1647,16 +1728,19 @@ window.addEventListener("DOMContentLoaded", async (event) => {
         let logTabInitialized = false;
 
         return () => {
-            // we must wait until the panel is fully loaded before proceeding.
-            // this include's the panel's custom js, which is loaded via MochaUI.Panel's 'require' field.
-            // MochaUI loads these files asynchronously and thus all required libs may not be available immediately
+            if (document.getElementById("logTabButton").getAttribute("aria-selected") !== "true")
+                return;
+
             if (!isLogPanelLoaded) {
-                setTimeout(() => {
-                    showLogTab();
-                }, 100);
+                document.getElementById("dashboardTabNotice").textContent = "QBT_TR_JS(Loading…)QBT_TR[CONTEXT=HttpServer]";
+                document.getElementById("logTabColumn").classList.remove("invisible");
+                hideTransfersTab();
+                hideSearchTab();
+                hideRssTab();
                 return;
             }
 
+            document.getElementById("dashboardTabNotice").textContent = "";
             if (!logTabInitialized) {
                 window.qBittorrent.Log.init();
                 logTabInitialized = true;
@@ -1698,6 +1782,7 @@ window.addEventListener("DOMContentLoaded", async (event) => {
                 js: ["scripts/search.js?v=${CACHEID}"],
                 onload: () => {
                     isSearchPanelLoaded = true;
+                    showSearchTab();
                 },
             },
             content: "",
@@ -1721,6 +1806,7 @@ window.addEventListener("DOMContentLoaded", async (event) => {
             contentURL: "views/rss.html?v=${CACHEID}",
             onContentLoaded: () => {
                 isRssPanelLoaded = true;
+                showRssTab();
             },
             content: "",
             column: "rssTabColumn",
@@ -1746,6 +1832,7 @@ window.addEventListener("DOMContentLoaded", async (event) => {
                 js: ["scripts/lib/vanillaSelectBox.js?v=${CACHEID}"],
                 onload: () => {
                     isLogPanelLoaded = true;
+                    showLogTab();
                 },
             },
             tabsURL: "views/logTabs.html?v=${CACHEID}",
@@ -1792,15 +1879,43 @@ window.addEventListener("DOMContentLoaded", async (event) => {
         loadMethod: "xhr",
         contentURL: "views/transferlist.html?v=${CACHEID}",
         onContentLoaded: () => {
+            document.getElementById("torrentsTableDiv").addEventListener("torrentselectionchanged", (event) => {
+                updateSelectionActions(event.detail);
+            });
+            document.getElementById("dashboardEmptyAddLink").addEventListener("click", () => {
+                const summary = document.getElementById("dashboardAddSummary");
+                if (summary.checkVisibility()) {
+                    document.getElementById("dashboardAddMenu").open = true;
+                    summary.focus();
+                }
+                else {
+                    showDownloadPage();
+                }
+            });
+            document.getElementById("dashboardRetry").addEventListener("click", () => {
+                if (sessionNeedsLogin)
+                    location.reload();
+                else
+                    syncData(0);
+            });
+            document.getElementById("dashboardResetFilters").addEventListener("click", () => {
+                const filterInput = document.getElementById("torrentsFilterInput");
+                filterInput.value = "";
+                validateTorrentFilter();
+                window.qBittorrent.Filters?.clearStatusFilter();
+                window.qBittorrent.Filters?.clearCategoryFilter();
+                window.qBittorrent.Filters?.clearTagFilter();
+                window.qBittorrent.Filters?.clearTrackerFilter();
+                updateMainData();
+                if (filterInput.checkVisibility())
+                    filterInput.focus();
+            });
+            transferListReady = true;
             handleDownloadParam();
             updateMainData();
         },
         column: "mainColumn",
-        onResize: window.qBittorrent.Misc.createDebounceHandler(500, (e) => {
-            const isHidden = (Number.parseInt(document.getElementById("propertiesPanel").style.height, 10) === 0);
-            if (!isHidden)
-                saveColumnSizes();
-        }),
+        onResize: window.qBittorrent.Misc.createDebounceHandler(500, saveColumnSizes),
         height: null
     });
     let prop_h = localPreferences.get("properties_height_rel");
@@ -1915,26 +2030,62 @@ window.addEventListener("DOMContentLoaded", async (event) => {
 
     // listen for changes to torrentsFilterInput
     let torrentsFilterInputTimer = -1;
-    document.getElementById("torrentsFilterInput").addEventListener("input", (event) => {
+    const torrentsFilterInput = document.getElementById("torrentsFilterInput");
+    const torrentsFilterRegexBox = document.getElementById("torrentsFilterRegexBox");
+    const validateTorrentFilter = () => {
+        const errorElement = document.getElementById("dashboardFilterError");
+        let message = "";
+        if (torrentsFilterRegexBox.checked) {
+            try {
+                new RegExp(torrentsFilterInput.value.trim());
+            }
+            catch (error) {
+                message = "QBT_TR_JS(Invalid regular expression)QBT_TR[CONTEXT=HttpServer]";
+            }
+        }
+
+        torrentsFilterInput.setAttribute("aria-invalid", (message !== "").toString());
+        errorElement.textContent = message;
+    };
+    torrentsFilterInput.addEventListener("input", () => {
+        validateTorrentFilter();
         clearTimeout(torrentsFilterInputTimer);
         torrentsFilterInputTimer = setTimeout(() => {
             torrentsFilterInputTimer = -1;
-            torrentsTable.updateTable();
+            if (transferListReady)
+                torrentsTable.updateTable();
         }, window.qBittorrent.Misc.FILTER_INPUT_DELAY);
     });
 
-    const torrentsFilterRegexBox = document.getElementById("torrentsFilterRegexBox");
     torrentsFilterRegexBox.checked = clientData.get("torrents_filter_regex") === true;
-    torrentsFilterRegexBox.addEventListener("change", (e) => {
+    torrentsFilterRegexBox.addEventListener("change", () => {
+        validateTorrentFilter();
         clientData.set({ torrents_filter_regex: torrentsFilterRegexBox.checked }).catch(console.error);
     });
 
-    document.getElementById("torrentsFilterToolbar").addEventListener("change", (e) => { torrentsTable.updateTable(); });
+    document.getElementById("torrentsFilterToolbar").addEventListener("change", () => {
+        if (transferListReady)
+            torrentsTable.updateTable();
+    });
 
-    document.getElementById("transfersTabLink").addEventListener("click", (event) => { showTransfersTab(); });
-    document.getElementById("searchTabLink").addEventListener("click", (event) => { showSearchTab(); });
-    document.getElementById("rssTabLink").addEventListener("click", (event) => { showRssTab(); });
-    document.getElementById("logTabLink").addEventListener("click", (event) => { showLogTab(); });
+    const tabActions = {
+        transfersTabButton: showTransfersTab,
+        searchTabButton: showSearchTab,
+        rssTabButton: showRssTab,
+        logTabButton: showLogTab
+    };
+    dashboard.initializeTabs(mainTabList, (tabId) => {
+        const notice = document.getElementById("dashboardTabNotice");
+        if (document.getElementById(tabId).getAttribute("aria-disabled") === "true") {
+            notice.textContent = "QBT_TR_JS(This section is hidden. Enable it from More → View.)QBT_TR[CONTEXT=HttpServer]";
+            return;
+        }
+
+        notice.textContent = "";
+        dashboard.selectTab(mainTabList, tabId);
+        updateSelectionActions(transferListReady && (torrentsTable.getSelectedRowId() !== ""));
+        tabActions[tabId]();
+    });
     updateTabDisplay();
 
     const registerDragAndDrop = () => {
@@ -1990,10 +2141,13 @@ window.addEventListener("DOMContentLoaded", async (event) => {
     registerDragAndDrop();
 
     window.addEventListener("keydown", (event) => {
+        if (event.defaultPrevented)
+            return;
+
         switch (event.key) {
             case "a":
             case "A":
-                if (event.ctrlKey || event.metaKey) {
+                if ((event.ctrlKey || event.metaKey) && (event.target.closest("#torrentsTableDiv") !== null)) {
                     if ((event.target.nodeName === "INPUT") || (event.target.nodeName === "TEXTAREA"))
                         return;
                     if (event.target.isContentEditable)
@@ -2004,6 +2158,8 @@ window.addEventListener("DOMContentLoaded", async (event) => {
                 break;
 
             case "Delete":
+                if (event.target.closest("#torrentsTableDiv") === null)
+                    return;
                 if ((event.target.nodeName === "INPUT") || (event.target.nodeName === "TEXTAREA"))
                     return;
                 if (event.target.isContentEditable)
@@ -2099,32 +2255,28 @@ window.addEventListener("DOMContentLoaded", async (event) => {
                 break;
         }
     });
-});
-
-window.addEventListener("load", async (event) => {
-    await window.qBittorrent.Client.initializeCaches();
 
     // switch to previously used tab
     const previouslyUsedTab = localPreferences.get("selected_window_tab", "transfers");
     switch (previouslyUsedTab) {
         case "search":
             if (window.qBittorrent.Client.isShowSearchEngine())
-                document.getElementById("searchTabLink").click();
+                document.getElementById("searchTabButton").click();
             break;
         case "rss":
             if (window.qBittorrent.Client.isShowRssReader())
-                document.getElementById("rssTabLink").click();
+                document.getElementById("rssTabButton").click();
             break;
         case "log":
             if (window.qBittorrent.Client.isShowLogViewer())
-                document.getElementById("logTabLink").click();
+                document.getElementById("logTabButton").click();
             break;
         case "transfers":
-            document.getElementById("transfersTabLink").click();
+            document.getElementById("transfersTabButton").click();
             break;
         default:
             console.error(`Unexpected 'selected_window_tab' value: ${previouslyUsedTab}`);
-            document.getElementById("transfersTabLink").click();
+            document.getElementById("transfersTabButton").click();
             break;
     }
 });

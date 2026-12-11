@@ -2,30 +2,47 @@
 
 /* Default rules */
 :root {
-    --color-accent-blue: hsl(210deg 65% 55%);
-    --color-text-blue: hsl(210deg 100% 55%);
-    --color-text-orange: hsl(26deg 100% 45%);
-    --color-text-red: hsl(0deg 100% 65%);
-    --color-text-green: hsl(110deg 94% 27%);
-    --color-text-white: hsl(0deg 0% 100%);
-    --color-text-disabled: hsl(0deg 0% 60%);
-    --color-text-default: hsl(0deg 0% 33%);
-    --color-background-primary: hsl(0deg 0% 100%);
-    --color-background-blue: hsl(210deg 65% 55%);
-    --color-background-popup: hsl(0deg 0% 100%);
-    --color-background-default: hsl(0deg 0% 94%);
-    --color-background-hover: hsl(26deg 80% 60%);
-    --color-border-blue: hsl(210deg 42% 48%);
-    --color-border-default: hsl(0deg 0% 85%);
-    --color-icon-hover: brightness(0) invert(100%) sepia(100%) saturate(0%)
-        hue-rotate(108deg) brightness(104%) contrast(104%);
+    --color-canvas: #f3f4f7;
+    --color-input: #ffffff;
+    --color-surface-hover: #eceef2;
+    --color-selection: #e7edf9;
+    --color-focus: #3c5fa6;
+    --color-border-control: #777780;
+    --color-accent-blue: #3c5fa6;
+    --color-accent-active: #243d73;
+    --color-text-blue: #31558e;
+    --color-text-orange: #995409;
+    --color-text-red: #b42335;
+    --color-text-green: #167043;
+    --color-text-white: #ffffff;
+    --color-text-disabled: #64646e;
+    --color-text-muted: #565663;
+    --color-text-default: #242429;
+    --color-background-primary: #ffffff;
+    --color-background-blue: #3c5fa6;
+    --color-background-popup: #ffffff;
+    --color-background-default: #f1f1f4;
+    --color-background-hover: #304f8f;
+    --color-border-blue: #3c5fa6;
+    --color-border-default: #dce0e7;
+    --color-icon-hover: brightness(0) invert(100%);
+    --color-icon-muted: brightness(0) invert(35%);
+    --radius-sm: 9px;
+    --radius-md: 13px;
+    --radius-lg: 17px;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --font-ui: Inter, Geist, system-ui, sans-serif;
 
     & #torrentTrackersTableDiv tr {
-        --color-tracker-disabled: hsl(240deg 4% 46%);
-        --color-tracker-not-contacted: hsl(32deg 95% 44%);
-        --color-tracker-working: hsl(142deg 76% 36%);
-        --color-tracker-updating: hsl(210deg 100% 55%);
-        --color-tracker-not-working: hsl(0deg 100% 65%);
+        --color-tracker-disabled: var(--color-text-disabled);
+        --color-tracker-not-contacted: var(--color-text-orange);
+        --color-tracker-working: var(--color-text-green);
+        --color-tracker-updating: var(--color-text-blue);
+        --color-tracker-not-working: var(--color-text-red);
     }
 
     &:not(.dark) {
@@ -33,24 +50,29 @@
     }
 
     &.dark {
-        --color-accent-blue: hsl(210deg 42% 48%);
-        --color-text-blue: hsl(210deg 88.1% 73.5%);
-        --color-text-orange: hsl(26deg 65% 70%);
-        --color-text-default: hsl(0deg 0% 90%);
-        --color-background-primary: hsl(0deg 0% 7%);
-        --color-background-blue: hsl(210deg 42% 48%);
-        --color-background-popup: hsl(0deg 0% 20%);
-        --color-background-default: hsl(0deg 0% 25%);
-        --color-background-hover: hsl(26deg 50% 55%);
-        --color-border-default: hsl(0deg 0% 33%);
-
-        & #torrentTrackersTableDiv tr {
-            --color-tracker-disabled: hsl(240deg 6% 83%);
-            --color-tracker-not-contacted: hsl(39deg 100% 72%);
-            --color-tracker-working: hsl(142deg 69% 58%);
-            --color-tracker-updating: hsl(210deg 88.1% 73.5%);
-            --color-tracker-not-working: hsl(0deg 100% 71%);
-        }
+        --color-canvas: #101114;
+        --color-input: #23252d;
+        --color-surface-hover: #282b34;
+        --color-selection: #263249;
+        --color-focus: #82adff;
+        --color-border-control: #747480;
+        --color-accent-blue: #4265ac;
+        --color-accent-active: #2c477e;
+        --color-text-blue: #8eb6ff;
+        --color-text-orange: #ffc274;
+        --color-text-red: #ff9a9f;
+        --color-text-green: #72df9a;
+        --color-text-default: #eceef3;
+        --color-text-disabled: #9c9ca6;
+        --color-text-muted: #a9aeb9;
+        --color-background-primary: #181a1f;
+        --color-background-blue: #4265ac;
+        --color-background-popup: #1e2026;
+        --color-background-default: #23252d;
+        --color-background-hover: #365797;
+        --color-border-blue: #82adff;
+        --color-border-default: #343742;
+        --color-icon-muted: brightness(0) invert(78%);
 
         color-scheme: dark;
 
@@ -113,17 +135,24 @@ input[type="text"],
 input[type="number"],
 input[type="password"],
 input[type="button"],
+input[type="submit"],
 button,
 textarea,
 select {
-    border: 1px solid var(--color-border-default);
-    border-radius: 3px;
+    background-color: var(--color-input);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-sm);
     color: var(--color-text-default);
-    padding: 3px;
+    padding: 4px 6px;
 }
 
 select {
-    padding: 4px;
+    padding-inline-end: 8px;
+}
+
+:is(input, textarea)::placeholder {
+    color: var(--color-text-muted);
+    opacity: 1;
 }
 
 input[type="checkbox"],
@@ -144,12 +173,14 @@ button {
     padding-right: 10px;
 }
 
-button:disabled {
-    cursor: initial;
+:is(button, input, select, textarea):disabled {
+    color: var(--color-text-disabled);
+    cursor: default;
 }
 
-:focus {
-    outline: none;
+:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
 }
 
 /* Structure */
@@ -157,8 +188,8 @@ button:disabled {
 body {
     background-color: var(--color-background-primary);
     color: var(--color-text-default);
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 12px;
+    font-family: var(--font-ui);
+    font-size: 13px;
     line-height: 1.5;
     text-align: left;
 }
@@ -219,7 +250,7 @@ h4 {
 }
 
 a {
-    color: var(--color-text-orange);
+    color: var(--color-text-blue);
     cursor: pointer;
     text-decoration: none;
 }
@@ -330,14 +361,13 @@ a.propButton img {
 /* context menu specific */
 
 .contextMenu {
-    background-color: var(--color-background-default);
+    background-color: var(--color-background-popup);
     border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    box-shadow: 0 6px 18px #00000029;
     display: none;
     opacity: 0;
-    padding: 0;
-    transition:
-        opacity 0.2s ease-in-out,
-        visibility 0.2s ease-in-out;
+    padding: 4px;
     visibility: hidden;
 }
 
@@ -371,10 +401,11 @@ a.propButton img {
 
 .contextMenu li a {
     align-items: center;
+    border-radius: var(--radius-sm);
     color: var(--color-text-default);
     display: flex;
-    gap: 2px;
-    padding: 5px 20px 5px 5px;
+    gap: 4px;
+    padding: 5px 20px 5px 6px;
     position: relative;
     text-decoration: none;
     white-space: nowrap;
@@ -390,8 +421,9 @@ a.propButton img {
 }
 
 .contextMenu li ul {
-    background: var(--color-background-default);
+    background: var(--color-background-popup);
     border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
     left: -999em;
     margin: -29px 0 0 100%;
     padding: 0;
@@ -439,7 +471,7 @@ a.propButton img {
 }
 
 #contextCategoryList img.highlightedCategoryIcon {
-    background-color: hsl(213deg 94% 86%);
+    background-color: var(--color-selection);
 }
 
 /* Sliders */
@@ -745,11 +777,6 @@ td.noWrap {
     text-align: right;
 }
 
-/* keep the content from shifting sideways between tabs that scroll and tabs that don't */
-#preferencesPage .mochaContentWrapper {
-    scrollbar-gutter: stable;
-}
-
 #watched_folders_tab {
     border-collapse: collapse;
 }
@@ -938,4 +965,141 @@ td.statusBarSeparator {
 
 .confirmWarning {
     background-image: url("../images/help-about.svg");
+}
+
+/* Match progress labels to the sheet while preserving the component's height. */
+progress-bar {
+    border-radius: var(--radius-sm);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+}
+
+#downloadFeedback:not(:empty),
+#dashboardPreferencesFeedback:not(:empty) {
+    margin-block: var(--space-2);
+}
+
+#downloadFeedback {
+    color: var(--color-text-red);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .categoryToggle {
+        transition: none;
+    }
+}
+
+/* The footer lives outside the form's scrolling body, including in an iframe. */
+.dashboardDialogForm {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.dashboardDialogBody {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: var(--space-4);
+}
+
+.dashboardDialogFooter {
+    align-items: center;
+    background: var(--color-background-popup);
+    border-top: 1px solid var(--color-border-default);
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    justify-content: flex-end;
+    padding: var(--space-2) var(--space-4);
+    padding-block-end: max(var(--space-2), env(safe-area-inset-bottom));
+}
+
+.dashboardDialogFooter button {
+    min-height: 36px;
+}
+
+.dashboardDialogFooter button[type="submit"],
+#dashboardSavePreferences:not(:disabled) {
+    background-color: var(--color-accent-blue);
+    border-color: transparent;
+    color: var(--color-text-white);
+    font-weight: 650;
+    padding-inline: var(--space-4);
+}
+
+.dashboardDialogFooter button[type="submit"]:not(:disabled):hover,
+#dashboardSavePreferences:not(:disabled):hover {
+    background-color: var(--color-background-hover);
+}
+
+#downloadForm .dashboardDialogBody {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+#downloadForm #urls {
+    flex: 1 0 auto;
+    min-height: 80px;
+    resize: vertical;
+    width: 100%;
+}
+
+#downloadFeedback:not(:empty) {
+    color: var(--color-text-red);
+    overflow-wrap: anywhere;
+}
+
+#downloadForm #urls[aria-invalid="true"] {
+    border-color: var(--color-text-red);
+}
+
+#uploadForm .dashboardDialogBody {
+    padding: 10px 12px;
+}
+
+#uploadForm .dashboardDialogFooter > :is(#loadingSpinner, #errorIcon) {
+    position: static;
+}
+
+#uploadForm #metadataStatus {
+    margin-inline-end: auto;
+    overflow-wrap: anywhere;
+}
+
+#savedLocationSelect:not([hidden]) {
+    display: block;
+    margin-block-end: var(--space-1);
+    max-width: 100%;
+    width: 100%;
+}
+
+.torrentAdvanced {
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    margin-block: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    text-align: start;
+}
+
+.torrentAdvanced > summary {
+    cursor: pointer;
+    font-weight: 650;
+    padding: var(--space-2);
+}
+
+.torrentAdvanced[open] > summary {
+    border-bottom: 1px solid var(--color-border-default);
+    margin-block-end: var(--space-2);
+}
+
+@media (width <= 760px) {
+    .dashboardDialogFooter button {
+        min-height: 44px;
+    }
 }

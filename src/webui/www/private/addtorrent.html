@@ -85,6 +85,50 @@
                 window.qBittorrent.AddTorrent.metadataCompleted(false);
             });
 
+            const savedSelect = document.getElementById("savedLocationSelect");
+            const savedLocations = window.parent.qBittorrent.SavedLocations.normalize(window.parent.qBittorrent.ClientData.get("saved_locations"));
+            for (const path of savedLocations) {
+                const option = document.createElement("option");
+                option.value = path;
+                option.textContent = path;
+                savedSelect.append(option);
+            }
+            savedSelect.hidden = savedLocations.length === 0;
+            savedSelect.addEventListener("change", () => {
+                if (savedSelect.value === "")
+                    return;
+
+                const mode = document.getElementById("autoTMM");
+                if (mode.value !== "false") {
+                    mode.value = "false";
+                    window.qBittorrent.AddTorrent.changeTMM();
+                }
+                const savepath = document.getElementById("savepath");
+                savepath.value = savedSelect.value;
+                savepath.dispatchEvent(new Event("input", { bubbles: true }));
+            });
+            document.getElementById("savepath").addEventListener("input", (event) => {
+                savedSelect.value = savedLocations.includes(event.target.value) ? event.target.value : "";
+            });
+
+            // Keep frequently used fields visible and group the remaining settings.
+            const advanced = document.createElement("details");
+            advanced.className = "torrentAdvanced";
+            const summary = document.createElement("summary");
+            summary.textContent = "QBT_TR_JS(Advanced options)QBT_TR[CONTEXT=AddNewTorrentDialog]";
+            advanced.append(summary);
+            const advancedTable = document.createElement("table");
+            const advancedBody = document.createElement("tbody");
+            advancedTable.append(advancedBody);
+            advanced.append(advancedTable);
+            const basicFieldset = document.getElementById("startTorrent").closest("fieldset");
+            basicFieldset.after(advanced);
+            for (const id of ["setDefaultCategory", "stopCondition", "addToTopOfQueue", "seedMode", "sequentialDownload",
+                "firstLastPiecePrio", "contentLayout", "dlLimitText", "upLimitText"])
+                advancedBody.append(document.getElementById(id).closest("tr"));
+            advanced.append(document.getElementById("useDownloadPath").closest("fieldset"));
+            advanced.append(document.getElementById("torrentInfoSection"));
+
             window.qBittorrent.pathAutofill.attachPathAutofill();
             window.qBittorrent.AddTorrent.init(source, fetchMetadata, sharedMode, engines, searchParams.get("size"));
         });
@@ -154,10 +198,10 @@
         </li>
     </ul>
 
-    <form action="api/v2/torrents/add" enctype="multipart/form-data" method="post" id="uploadForm" style="text-align: center; padding: 10px 12px;" autocorrect="off" autocapitalize="none">
+    <form action="api/v2/torrents/add" enctype="multipart/form-data" method="post" id="uploadForm" class="dashboardDialogForm" autocorrect="off" autocapitalize="none">
         <input type="hidden" id="urls" name="urls">
         <input type="hidden" id="filePriorities" name="filePriorities">
-        <div class="container">
+        <div class="container dashboardDialogBody">
             <div class="column">
                 <fieldset class="settings" style="text-align: left;">
                     <legend>QBT_TR_HTML(Save at)QBT_TR[CONTEXT=AddNewTorrentDialog]</legend>
@@ -179,6 +223,9 @@
                                     <label for="savepath">QBT_TR_HTML(Save files to location:)QBT_TR[CONTEXT=AddNewTorrentDialog]</label>
                                 </td>
                                 <td class="fullWidth">
+                                    <select id="savedLocationSelect" aria-label="QBT_TR_HTML(Saved locations)QBT_TR[CONTEXT=OptionsDialog]" style="width: 100%; margin-bottom: 8px;">
+                                        <option value="">QBT_TR_HTML(Choose a saved location…)QBT_TR[CONTEXT=AddNewTorrentDialog]</option>
+                                    </select>
                                     <input type="text" id="savepath" name="savepath" class="pathDirectory" style="width: 100%;">
                                     <div id="diskInfo" style="margin-top: 4px; margin-left: 3px;"></div>
                                 </td>
@@ -391,16 +438,12 @@ The piece hash will be checked when it is requested for the first time by a peer
                 </fieldset>
             </div>
         </div>
-        <div id="submitbutton" style="display: flex; margin-top: 10px; align-items: center; position: relative;">
+        <div id="submitbutton" class="dashboardDialogFooter">
             <img id="loadingSpinner" src="images/spinner.svg" alt="" aria-hidden="true">
-            <div id="errorIcon" class="mochaErrorIcon invisible" style="bottom: 2px;"></div>
-            <span id="metadataStatus" style="padding-left: 28px;">Retrieving metadata</span>
+            <div id="errorIcon" class="mochaErrorIcon invisible"></div>
+            <span id="metadataStatus">QBT_TR_HTML(Retrieving metadata)QBT_TR[CONTEXT=AddNewTorrentDialog]</span>
             <button id="saveTorrent" type="button" class="invisible" style="font-size: 1em;">QBT_TR_HTML(Save as .torrent file)QBT_TR[CONTEXT=AddNewTorrentDialog]</button>
-            <!-- maintains button's relative position after metadataStatus element is deleted -->
-            <span>&nbsp;</span>
-            <div style="position: absolute; left: 50%; transform: translateX(-50%);">
-                <button type="submit" style="font-size: 1em;">QBT_TR_HTML(Download)QBT_TR[CONTEXT=AddNewTorrentDialog]</button>
-            </div>
+            <button type="submit">QBT_TR_HTML(Download)QBT_TR[CONTEXT=AddNewTorrentDialog]</button>
         </div>
     </form>
 </body>

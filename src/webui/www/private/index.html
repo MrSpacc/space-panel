@@ -19,6 +19,7 @@
     <link rel="stylesheet" type="text/css" href="css/Layout.css?v=${CACHEID}">
     <link rel="stylesheet" type="text/css" href="css/Window.css?v=${CACHEID}">
     <link rel="stylesheet" type="text/css" href="css/Tabs.css?v=${CACHEID}">
+    <link rel="stylesheet" type="text/css" href="css/dashboard.css?v=${CACHEID}">
     <noscript>
         <link rel="stylesheet" type="text/css" href="css/noscript.css?v=${CACHEID}">
     </noscript>
@@ -41,6 +42,8 @@
     <script defer src="scripts/dynamicTable.js?locale=${LANG}&v=${CACHEID}"></script>
     <script defer src="scripts/rename-files.js?v=${CACHEID}"></script>
     <script defer src="scripts/torrent-content.js?v=${CACHEID}"></script>
+    <script defer src="scripts/saved-locations.js?v=${CACHEID}"></script>
+    <script defer src="scripts/dashboard.js?v=${CACHEID}"></script>
     <script defer src="scripts/client.js?locale=${LANG}&v=${CACHEID}"></script>
     <script defer src="scripts/contextmenu.js?locale=${LANG}&v=${CACHEID}"></script>
     <script defer src="scripts/pathAutofill.js?v=${CACHEID}"></script>
@@ -53,116 +56,139 @@
     </noscript>
     <div id="desktop">
         <div id="desktopHeader">
-            <div id="desktopNavbar">
-                <ul>
-                    <li>
-                        <a class="returnFalse">QBT_TR_HTML(File)QBT_TR[CONTEXT=MainWindow]</a>
+            <div class="dashboardHeader">
+                <h1 class="dashboardBrand"><img src="images/qbittorrent-tray.svg" alt="" width="32" height="32">qBittorrent</h1>
+                <span id="dashboardSyncStatus" class="dashboardSyncStatus" role="status" data-state="loading">QBT_TR_HTML(Connecting…)QBT_TR[CONTEXT=HttpServer]</span>
+                <details id="dashboardCommands">
+                    <summary>QBT_TR_HTML(More)QBT_TR[CONTEXT=MainWindow]</summary>
+                    <nav id="desktopNavbar">
                         <ul>
                             <li>
-                                <div id="uploadLink" class="anchor">
-                                    <label id="uploadLinkLabel" for="fileselectLink" style="cursor: pointer;">
-                                        <img class="MyMenuIcon" alt="QBT_TR_HTML(Add Torrent File...)QBT_TR[CONTEXT=MainWindow]" src="images/list-add.svg" width="16" height="16">
-                                        <span>QBT_TR_HTML(Add Torrent File...)QBT_TR[CONTEXT=MainWindow]</span>
-                                    </label>
-                                    <input type="file" id="fileselectLink" class="fileselect" accept=".torrent, application/x-bittorrent" name="fileselect[]" multiple style="display: none;">
-                                </div>
+                                <button type="button" class="dashboardCommandGroup" aria-expanded="false">QBT_TR_HTML(File)QBT_TR[CONTEXT=MainWindow]</button>
+                                <ul>
+                                    <li>
+                                        <div id="uploadLink" class="anchor">
+                                            <label id="uploadLinkLabel" for="fileselectLink" style="cursor: pointer;">
+                                                <img class="MyMenuIcon" alt="QBT_TR_HTML(Add Torrent File...)QBT_TR[CONTEXT=MainWindow]" src="images/list-add.svg" width="16" height="16">
+                                                <span>QBT_TR_HTML(Add Torrent File...)QBT_TR[CONTEXT=MainWindow]</span>
+                                            </label>
+                                            <input type="file" id="fileselectLink" class="fileselect" accept=".torrent, application/x-bittorrent" name="fileselect[]" multiple style="display: none;">
+                                        </div>
+                                    </li>
+                                    <li><a id="downloadLink" href="#"><img class="MyMenuIcon" alt="QBT_TR_HTML(Add Torrent Link...)QBT_TR[CONTEXT=MainWindow]" src="images/insert-link.svg" width="16" height="16">QBT_TR_HTML(Add Torrent Link...)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li class="divider"><a id="logoutLink" href="#"><img class="MyMenuIcon" alt="QBT_TR_HTML(Logout)QBT_TR[CONTEXT=HttpServer]" src="images/system-log-out.svg" width="16" height="16">QBT_TR_HTML(Logout)QBT_TR[CONTEXT=HttpServer]</a></li>
+                                    <li><a id="shutdownLink" href="#"><img class="MyMenuIcon" alt="QBT_TR_HTML(Exit qBittorrent)QBT_TR[CONTEXT=HttpServer]" src="images/application-exit.svg" width="16" height="16">QBT_TR_HTML(Exit qBittorrent)QBT_TR[CONTEXT=HttpServer]</a></li>
+                                </ul>
                             </li>
-                            <li><a id="downloadLink"><img class="MyMenuIcon" alt="QBT_TR_HTML(Add Torrent Link...)QBT_TR[CONTEXT=MainWindow]" src="images/insert-link.svg" width="16" height="16">QBT_TR_HTML(Add Torrent Link...)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li class="divider"><a id="logoutLink"><img class="MyMenuIcon" alt="QBT_TR_HTML(Logout)QBT_TR[CONTEXT=HttpServer]" src="images/system-log-out.svg" width="16" height="16">QBT_TR_HTML(Logout)QBT_TR[CONTEXT=HttpServer]</a></li>
-                            <li><a id="shutdownLink"><img class="MyMenuIcon" alt="QBT_TR_HTML(Exit qBittorrent)QBT_TR[CONTEXT=HttpServer]" src="images/application-exit.svg" width="16" height="16">QBT_TR_HTML(Exit qBittorrent)QBT_TR[CONTEXT=HttpServer]</a></li>
+                            <li>
+                                <button type="button" class="dashboardCommandGroup" aria-expanded="false">QBT_TR_HTML(Edit)QBT_TR[CONTEXT=MainWindow]</button>
+                                <ul>
+                                    <li><a id="startLink" href="#"><img class="MyMenuIcon" alt="QBT_TR_HTML(Start)QBT_TR[CONTEXT=MainWindow]" src="images/torrent-start.svg" width="16" height="16">QBT_TR_HTML(Start)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li><a id="stopLink" href="#"><img class="MyMenuIcon" src="images/torrent-stop.svg" alt="QBT_TR_HTML(Stop)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Stop)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li><a id="startAllLink" href="#"><img class="MyMenuIcon" alt="QBT_TR_HTML(Start All)QBT_TR[CONTEXT=MainWindow]" src="images/torrent-start.svg" width="16" height="16">QBT_TR_HTML(Start All)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li><a id="stopAllLink" href="#"><img class="MyMenuIcon" alt="QBT_TR_HTML(Stop All)QBT_TR[CONTEXT=MainWindow]" src="images/torrent-stop.svg" width="16" height="16">QBT_TR_HTML(Stop All)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li class="divider"><a id="deleteLink" href="#"><img class="MyMenuIcon" src="images/list-remove.svg" alt="QBT_TR_HTML(Remove)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Remove)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li class="divider"><a id="resumeSessionLink" href="#"><img class="MyMenuIcon" alt="QBT_TR_HTML(Resume session)QBT_TR[CONTEXT=MainWindow]" src="images/torrent-start.svg" width="16" height="16">QBT_TR_HTML(Resume Session)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li><a id="pauseSessionLink" href="#"><img class="MyMenuIcon" alt="QBT_TR_HTML(Pause session)QBT_TR[CONTEXT=MainWindow]" src="images/pause-session.svg" width="16" height="16">QBT_TR_HTML(Pause Session)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li class="divider"><a id="selectAllLink" href="#">QBT_TR_HTML(Select All)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li><a id="invertSelectionLink" href="#">QBT_TR_HTML(Invert Selection)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li id="topQueuePosItem" class="divider"><a id="topPrioLink" href="#"><img class="MyMenuIcon" src="images/go-top.svg" alt="QBT_TR_HTML(Top of Queue)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Top of Queue)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li id="increaseQueuePosItem"><a id="increasePrioLink" href="#"><img class="MyMenuIcon" src="images/go-up.svg" alt="QBT_TR_HTML(Move Up Queue)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Move Up Queue)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li id="decreaseQueuePosItem"><a id="decreasePrioLink" href="#"><img class="MyMenuIcon" src="images/go-down.svg" alt="QBT_TR_HTML(Move Down Queue)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Move Down Queue)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li id="bottomQueuePosItem"><a id="bottomPrioLink" href="#"><img class="MyMenuIcon" src="images/go-bottom.svg" alt="QBT_TR_HTML(Bottom of Queue)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Bottom of Queue)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                </ul>
+                            </li>
+                            <li>
+                                <button type="button" class="dashboardCommandGroup" aria-expanded="false">QBT_TR_HTML(View)QBT_TR[CONTEXT=MainWindow]</button>
+                                <ul>
+                                    <li><a id="showTopToolbarLink" href="#"><img class="MyMenuIcon" src="images/checked-completed.svg" alt="QBT_TR_HTML(Top Toolbar)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Top Toolbar)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li><a id="showStatusBarLink" href="#"><img class="MyMenuIcon" src="images/checked-completed.svg" alt="QBT_TR_HTML(Status Bar)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Status Bar)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li><a id="showFiltersSidebarLink" href="#"><img class="MyMenuIcon" src="images/checked-completed.svg" alt="QBT_TR_HTML(Filters Sidebar)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Filters Sidebar)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li><a id="speedInBrowserTitleBarLink" href="#"><img class="MyMenuIcon" src="images/checked-completed.svg" alt="QBT_TR_HTML(Speed in Title Bar)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Speed in Title Bar)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li class="divider"><a id="showSearchEngineLink" href="#"><img class="MyMenuIcon" src="images/checked-completed.svg" alt="QBT_TR_HTML(Search Engine)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Search Engine)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li><a id="showRssReaderLink" href="#"><img class="MyMenuIcon" src="images/checked-completed.svg" alt="QBT_TR_HTML(RSS)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(RSS Reader)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li><a id="showLogViewerLink" href="#"><img class="MyMenuIcon" src="images/checked-completed.svg" alt="QBT_TR_HTML(Log)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Log)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li class="divider"><a id="StatisticsLink" href="#"><img class="MyMenuIcon" src="images/view-statistics.svg" alt="QBT_TR_HTML(Statistics)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Statistics)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                </ul>
+                            </li>
+                            <li>
+                                <button type="button" class="dashboardCommandGroup" aria-expanded="false">QBT_TR_HTML(Tools)QBT_TR[CONTEXT=MainWindow]</button>
+                                <ul>
+                                    <li><a id="torrentCreatorLink" href="#"><img class="MyMenuIcon" src="images/torrent-creator.svg" alt="QBT_TR_HTML(Torrent Creator)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Torrent Creator)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li class="divider"><a id="manageCookiesLink" href="#"><img class="MyMenuIcon" src="images/browser-cookies.svg" alt="QBT_TR_HTML(Manage Cookies...)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Manage Cookies...)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li><a id="preferencesLink" href="#"><img class="MyMenuIcon" src="images/configure.svg" alt="QBT_TR_HTML(Options...)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Options...)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li class="divider"><a id="registerMagnetHandlerLink" href="#"><img class="MyMenuIcon" src="images/torrent-magnet.svg" alt="QBT_TR_HTML(Register to handle magnet links...)QBT_TR[CONTEXT=HttpServer]" width="16" height="16">QBT_TR_HTML(Register to handle magnet links...)QBT_TR[CONTEXT=HttpServer]</a></li>
+                                </ul>
+                            </li>
+                            <li>
+                                <button type="button" class="dashboardCommandGroup" aria-expanded="false">QBT_TR_HTML(Help)QBT_TR[CONTEXT=MainWindow]</button>
+                                <ul>
+                                    <li><a id="docsLink" target="_blank" href="https://wiki.qbittorrent.org/"><img class="MyMenuIcon" src="images/help-contents.svg" alt="QBT_TR_HTML(Documentation)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Documentation)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li class="divider"><a id="bugLink" target="_blank" href="https://www.qbittorrent.org/donate"><img class="MyMenuIcon" src="images/wallet-open.svg" alt="QBT_TR_HTML(Donate!)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Donate!)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                    <li><a id="aboutLink" href="#"><img class="MyMenuIcon" src="images/help-about.svg" alt="QBT_TR_HTML(About)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(About)QBT_TR[CONTEXT=MainWindow]</a></li>
+                                </ul>
+                            </li>
                         </ul>
-                    </li>
-                    <li>
-                        <a class="returnFalse">QBT_TR_HTML(Edit)QBT_TR[CONTEXT=MainWindow]</a>
-                        <ul>
-                            <li><a id="startLink"><img class="MyMenuIcon" alt="QBT_TR_HTML(Start)QBT_TR[CONTEXT=MainWindow]" src="images/torrent-start.svg" width="16" height="16">QBT_TR_HTML(Start)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li><a id="stopLink"><img class="MyMenuIcon" src="images/torrent-stop.svg" alt="QBT_TR_HTML(Stop)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Stop)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li><a id="startAllLink"><img class="MyMenuIcon" alt="QBT_TR_HTML(Start All)QBT_TR[CONTEXT=MainWindow]" src="images/torrent-start.svg" width="16" height="16">QBT_TR_HTML(Start All)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li><a id="stopAllLink"><img class="MyMenuIcon" alt="QBT_TR_HTML(Stop All)QBT_TR[CONTEXT=MainWindow]" src="images/torrent-stop.svg" width="16" height="16">QBT_TR_HTML(Stop All)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li class="divider"><a id="deleteLink"><img class="MyMenuIcon" src="images/list-remove.svg" alt="QBT_TR_HTML(Remove)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Remove)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li class="divider"><a id="resumeSessionLink"><img class="MyMenuIcon" alt="QBT_TR_HTML(Resume session)QBT_TR[CONTEXT=MainWindow]" src="images/torrent-start.svg" width="16" height="16">QBT_TR_HTML(Resume Session)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li><a id="pauseSessionLink"><img class="MyMenuIcon" alt="QBT_TR_HTML(Pause session)QBT_TR[CONTEXT=MainWindow]" src="images/pause-session.svg" width="16" height="16">QBT_TR_HTML(Pause Session)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li class="divider"><a id="selectAllLink">QBT_TR_HTML(Select All)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li><a id="invertSelectionLink">QBT_TR_HTML(Invert Selection)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li id="topQueuePosItem" class="divider"><a id="topPrioLink"><img class="MyMenuIcon" src="images/go-top.svg" alt="QBT_TR_HTML(Top of Queue)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Top of Queue)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li id="increaseQueuePosItem"><a id="increasePrioLink"><img class="MyMenuIcon" src="images/go-up.svg" alt="QBT_TR_HTML(Move Up Queue)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Move Up Queue)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li id="decreaseQueuePosItem"><a id="decreasePrioLink"><img class="MyMenuIcon" src="images/go-down.svg" alt="QBT_TR_HTML(Move Down Queue)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Move Down Queue)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li id="bottomQueuePosItem"><a id="bottomPrioLink"><img class="MyMenuIcon" src="images/go-bottom.svg" alt="QBT_TR_HTML(Bottom of Queue)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Bottom of Queue)QBT_TR[CONTEXT=MainWindow]</a></li>
-                        </ul>
-                    </li>
-                    <li>
-                        <a class="returnFalse">QBT_TR_HTML(View)QBT_TR[CONTEXT=MainWindow]</a>
-                        <ul>
-                            <li><a id="showTopToolbarLink"><img class="MyMenuIcon" src="images/checked-completed.svg" alt="QBT_TR_HTML(Top Toolbar)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Top Toolbar)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li><a id="showStatusBarLink"><img class="MyMenuIcon" src="images/checked-completed.svg" alt="QBT_TR_HTML(Status Bar)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Status Bar)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li><a id="showFiltersSidebarLink"><img class="MyMenuIcon" src="images/checked-completed.svg" alt="QBT_TR_HTML(Filters Sidebar)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Filters Sidebar)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li><a id="speedInBrowserTitleBarLink"><img class="MyMenuIcon" src="images/checked-completed.svg" alt="QBT_TR_HTML(Speed in Title Bar)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Speed in Title Bar)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li class="divider"><a id="showSearchEngineLink"><img class="MyMenuIcon" src="images/checked-completed.svg" alt="QBT_TR_HTML(Search Engine)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Search Engine)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li><a id="showRssReaderLink"><img class="MyMenuIcon" src="images/checked-completed.svg" alt="QBT_TR_HTML(RSS)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(RSS Reader)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li><a id="showLogViewerLink"><img class="MyMenuIcon" src="images/checked-completed.svg" alt="QBT_TR_HTML(Log)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Log)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li class="divider"><a id="StatisticsLink"><img class="MyMenuIcon" src="images/view-statistics.svg" alt="QBT_TR_HTML(Statistics)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Statistics)QBT_TR[CONTEXT=MainWindow]</a></li>
-                        </ul>
-                    </li>
-                    <li>
-                        <a class="returnFalse">QBT_TR_HTML(Tools)QBT_TR[CONTEXT=MainWindow]</a>
-                        <ul>
-                            <li><a id="torrentCreatorLink"><img class="MyMenuIcon" src="images/torrent-creator.svg" alt="QBT_TR_HTML(Torrent Creator)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Torrent Creator)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li class="divider"><a id="manageCookiesLink"><img class="MyMenuIcon" src="images/browser-cookies.svg" alt="QBT_TR_HTML(Manage Cookies...)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Manage Cookies...)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li><a id="preferencesLink"><img class="MyMenuIcon" src="images/configure.svg" alt="QBT_TR_HTML(Options...)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Options...)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li class="divider"><a id="registerMagnetHandlerLink"><img class="MyMenuIcon" src="images/torrent-magnet.svg" alt="QBT_TR_HTML(Register to handle magnet links...)QBT_TR[CONTEXT=HttpServer]" width="16" height="16">QBT_TR_HTML(Register to handle magnet links...)QBT_TR[CONTEXT=HttpServer]</a></li>
-                        </ul>
-                    </li>
-                    <li>
-                        <a class="returnFalse">QBT_TR_HTML(Help)QBT_TR[CONTEXT=MainWindow]</a>
-                        <ul>
-                            <li><a id="docsLink" target="_blank" href="https://wiki.qbittorrent.org/"><img class="MyMenuIcon" src="images/help-contents.svg" alt="QBT_TR_HTML(Documentation)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Documentation)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li class="divider"><a id="bugLink" target="_blank" href="https://www.qbittorrent.org/donate"><img class="MyMenuIcon" src="images/wallet-open.svg" alt="QBT_TR_HTML(Donate!)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Donate!)QBT_TR[CONTEXT=MainWindow]</a></li>
-                            <li><a id="aboutLink"><img class="MyMenuIcon" src="images/help-about.svg" alt="QBT_TR_HTML(About)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(About)QBT_TR[CONTEXT=MainWindow]</a></li>
-                        </ul>
-                    </li>
-                </ul>
+                    </nav>
+                </details>
             </div>
             <div id="mochaToolbar">
-                &nbsp;&nbsp;
-                <div id="uploadButton" style="display: inline-block;">
-                    <label for="fileselectButton" style="cursor: pointer;">
-                        <img class="mochaToolButton" title="QBT_TR_HTML(Add Torrent File...)QBT_TR[CONTEXT=MainWindow]" src="images/list-add.svg" alt="QBT_TR_HTML(Add Torrent File...)QBT_TR[CONTEXT=MainWindow]" width="24" height="24">
-                    </label>
-                    <input type="file" id="fileselectButton" class="fileselect" accept=".torrent, application/x-bittorrent" name="fileselect[]" multiple style="display: none;">
-                </div>
-                <a id="downloadButton"><img class="mochaToolButton" title="QBT_TR_HTML(Add Torrent Link...)QBT_TR[CONTEXT=MainWindow]" src="images/insert-link.svg" alt="QBT_TR_HTML(Add Torrent Link...)QBT_TR[CONTEXT=MainWindow]" width="24" height="24"></a>
-                <a id="deleteButton"><img class="mochaToolButton" title="QBT_TR_HTML(Remove)QBT_TR[CONTEXT=TransferListWidget]" src="images/list-remove.svg" alt="QBT_TR_HTML(Remove)QBT_TR[CONTEXT=TransferListWidget]" width="24" height="24"></a>
-                <a id="startButton" class="divider"><img class="mochaToolButton" title="QBT_TR_HTML(Start)QBT_TR[CONTEXT=TransferListWidget]" src="images/torrent-start.svg" alt="QBT_TR_HTML(Start)QBT_TR[CONTEXT=TransferListWidget]" width="24" height="24"></a>
-                <a id="stopButton"><img class="mochaToolButton" title="QBT_TR_HTML(Stop)QBT_TR[CONTEXT=TransferListWidget]" src="images/torrent-stop.svg" alt="QBT_TR_HTML(Stop)QBT_TR[CONTEXT=TransferListWidget]" width="24" height="24"></a>
-                <span id="queueingButtons">
-                    <a id="topPrioButton" class="divider"><img class="mochaToolButton" title="QBT_TR_HTML(Move to the top of the queue)QBT_TR[CONTEXT=MainWindow]" src="images/go-top.svg" alt="QBT_TR_HTML(Top of Queue)QBT_TR[CONTEXT=MainWindow]" width="24" height="24"></a>
-                    <a id="increasePrioButton"><img class="mochaToolButton" title="QBT_TR_HTML(Move up in the queue)QBT_TR[CONTEXT=MainWindow]" src="images/go-up.svg" alt="QBT_TR_HTML(Move Up Queue)QBT_TR[CONTEXT=MainWindow]" width="24" height="24"></a>
-                    <a id="decreasePrioButton"><img class="mochaToolButton" title="QBT_TR_HTML(Move down in the queue)QBT_TR[CONTEXT=MainWindow]" src="images/go-down.svg" alt="QBT_TR_HTML(Move Down Queue)QBT_TR[CONTEXT=MainWindow]" width="24" height="24"></a>
-                    <a id="bottomPrioButton"><img class="mochaToolButton" title="QBT_TR_HTML(Move to the bottom of the queue)QBT_TR[CONTEXT=MainWindow]" src="images/go-bottom.svg" alt="QBT_TR_HTML(Bottom of Queue)QBT_TR[CONTEXT=MainWindow]" width="24" height="24"></a>
-                </span>
-                <a id="torrentCreatorButton" class="divider"><img class="mochaToolButton" title="QBT_TR_HTML(Torrent Creator)QBT_TR[CONTEXT=MainWindow]" src="images/torrent-creator.svg" alt="QBT_TR_HTML(Torrent Creator)QBT_TR[CONTEXT=MainWindow]" width="24" height="24"></a>
-                <a id="preferencesButton" class="divider"><img class="mochaToolButton" title="QBT_TR_HTML(Options)QBT_TR[CONTEXT=OptionsDialog]" src="images/configure.svg" alt="QBT_TR_HTML(Options)QBT_TR[CONTEXT=OptionsDialog]" width="24" height="24"></a>
                 <div id="mainWindowTabs" class="toolbarTabs">
-                    <menu id="mainWindowTabsList" class="tab-menu">
-                        <li id="transfersTabLink" class="selected">
-                            <a><img alt="QBT_TR_HTML(Transfers)QBT_TR[CONTEXT=MainWindow]" src="images/filter-all.svg" width="16" height="16">QBT_TR_HTML(Transfers)QBT_TR[CONTEXT=MainWindow]</a>
+                    <menu id="mainWindowTabsList" class="tab-menu" role="tablist" aria-label="QBT_TR_HTML(Transfers)QBT_TR[CONTEXT=MainWindow]">
+                        <li id="transfersTabLink" role="presentation" class="selected">
+                            <button type="button" id="transfersTabButton" role="tab" aria-controls="mainColumn" aria-selected="true" tabindex="0"><img alt="" src="images/filter-all.svg" width="16" height="16">QBT_TR_HTML(Transfers)QBT_TR[CONTEXT=MainWindow]</button>
                         </li>
-                        <li id="searchTabLink">
-                            <a><img alt="QBT_TR_HTML(Search)QBT_TR[CONTEXT=MainWindow]" src="images/edit-find.svg" width="16" height="16">QBT_TR_HTML(Search)QBT_TR[CONTEXT=MainWindow]</a>
+                        <li id="searchTabLink" role="presentation">
+                            <button type="button" id="searchTabButton" role="tab" aria-controls="searchTabColumn" aria-selected="false" tabindex="-1"><img alt="" src="images/edit-find.svg" width="16" height="16">QBT_TR_HTML(Search)QBT_TR[CONTEXT=MainWindow]</button>
                         </li>
-                        <li id="rssTabLink">
-                            <a><img alt="QBT_TR_HTML(RSS)QBT_TR[CONTEXT=MainWindow]" src="images/application-rss.svg" width="16" height="16">QBT_TR_HTML(RSS)QBT_TR[CONTEXT=MainWindow]</a>
+                        <li id="rssTabLink" role="presentation">
+                            <button type="button" id="rssTabButton" role="tab" aria-controls="rssTabColumn" aria-selected="false" tabindex="-1"><img alt="" src="images/application-rss.svg" width="16" height="16">QBT_TR_HTML(RSS)QBT_TR[CONTEXT=MainWindow]</button>
                         </li>
-                        <li id="logTabLink">
-                            <a><img alt="QBT_TR_HTML(Execution Log)QBT_TR[CONTEXT=MainWindow]" src="images/help-contents.svg" width="16" height="16">QBT_TR_HTML(Execution Log)QBT_TR[CONTEXT=MainWindow]</a>
+                        <li id="logTabLink" role="presentation">
+                            <button type="button" id="logTabButton" role="tab" aria-controls="logTabColumn" aria-selected="false" tabindex="-1"><img alt="" src="images/help-contents.svg" width="16" height="16">QBT_TR_HTML(Execution Log)QBT_TR[CONTEXT=MainWindow]</button>
                         </li>
                     </menu>
-                    <div class="clear"></div>
+                    <div id="dashboardTabNotice" role="status"></div>
+                </div>
+                <div class="dashboardActions">
+                    <details id="dashboardAddMenu" class="dashboardAddMenu">
+                        <summary id="dashboardAddSummary">QBT_TR_HTML(Add torrent)QBT_TR[CONTEXT=AddNewTorrentDialog]</summary>
+                        <div class="dashboardAddOptions">
+                            <div id="uploadButton">
+                                <button type="button" id="dashboardUploadButton">
+                                    <img src="images/list-add.svg" alt="" width="18" height="18">
+                                    QBT_TR_HTML(Add Torrent File...)QBT_TR[CONTEXT=MainWindow]
+                                </button>
+                                <input type="file" id="fileselectButton" class="fileselect" accept=".torrent, application/x-bittorrent" name="fileselect[]" multiple hidden>
+                            </div>
+                            <button type="button" id="downloadButton">
+                                <img src="images/insert-link.svg" alt="" width="18" height="18">
+                                QBT_TR_HTML(Add Torrent Link...)QBT_TR[CONTEXT=MainWindow]
+                            </button>
+                        </div>
+                    </details>
+                    <div id="dashboardSelectionActions">
+                        <button type="button" id="startButton" disabled title="QBT_TR_HTML(Start)QBT_TR[CONTEXT=TransferListWidget]" aria-label="QBT_TR_HTML(Start)QBT_TR[CONTEXT=TransferListWidget]"><img src="images/torrent-start.svg" alt="" width="18" height="18"><span>QBT_TR_HTML(Start)QBT_TR[CONTEXT=TransferListWidget]</span></button>
+                        <button type="button" id="stopButton" disabled title="QBT_TR_HTML(Stop)QBT_TR[CONTEXT=TransferListWidget]" aria-label="QBT_TR_HTML(Stop)QBT_TR[CONTEXT=TransferListWidget]"><img src="images/torrent-stop.svg" alt="" width="18" height="18"><span>QBT_TR_HTML(Stop)QBT_TR[CONTEXT=TransferListWidget]</span></button>
+                        <button type="button" id="deleteButton" disabled title="QBT_TR_HTML(Remove)QBT_TR[CONTEXT=TransferListWidget]" aria-label="QBT_TR_HTML(Remove)QBT_TR[CONTEXT=TransferListWidget]"><img src="images/list-remove.svg" alt="" width="18" height="18"><span>QBT_TR_HTML(Remove)QBT_TR[CONTEXT=TransferListWidget]</span></button>
+                        <span id="queueingButtons">
+                            <button type="button" id="topPrioButton" disabled title="QBT_TR_HTML(Move to the top of the queue)QBT_TR[CONTEXT=MainWindow]" aria-label="QBT_TR_HTML(Top of Queue)QBT_TR[CONTEXT=MainWindow]"><img src="images/go-top.svg" alt="" width="18" height="18"></button>
+                            <button type="button" id="increasePrioButton" disabled title="QBT_TR_HTML(Move up in the queue)QBT_TR[CONTEXT=MainWindow]" aria-label="QBT_TR_HTML(Move Up Queue)QBT_TR[CONTEXT=MainWindow]"><img src="images/go-up.svg" alt="" width="18" height="18"></button>
+                            <button type="button" id="decreasePrioButton" disabled title="QBT_TR_HTML(Move down in the queue)QBT_TR[CONTEXT=MainWindow]" aria-label="QBT_TR_HTML(Move Down Queue)QBT_TR[CONTEXT=MainWindow]"><img src="images/go-down.svg" alt="" width="18" height="18"></button>
+                            <button type="button" id="bottomPrioButton" disabled title="QBT_TR_HTML(Move to the bottom of the queue)QBT_TR[CONTEXT=MainWindow]" aria-label="QBT_TR_HTML(Bottom of Queue)QBT_TR[CONTEXT=MainWindow]"><img src="images/go-bottom.svg" alt="" width="18" height="18"></button>
+                        </span>
+                    </div>
+                    <button type="button" id="torrentCreatorButton" title="QBT_TR_HTML(Torrent Creator)QBT_TR[CONTEXT=MainWindow]" aria-label="QBT_TR_HTML(Torrent Creator)QBT_TR[CONTEXT=MainWindow]"><img src="images/torrent-creator.svg" alt="" width="18" height="18"></button>
+                    <button type="button" id="preferencesButton" title="QBT_TR_HTML(Options)QBT_TR[CONTEXT=OptionsDialog]" aria-label="QBT_TR_HTML(Options)QBT_TR[CONTEXT=OptionsDialog]"><img src="images/configure.svg" alt="" width="18" height="18"></button>
                 </div>
                 <div id="torrentsFilterToolbar">
-                    <input type="search" id="torrentsFilterInput" placeholder="QBT_TR_HTML(Filter torrent list...)QBT_TR[CONTEXT=MainWindow]" aria-label="QBT_TR_HTML(Filter torrent list...)QBT_TR[CONTEXT=MainWindow]" autocorrect="off" autocapitalize="none">
-                    <input type="checkbox" id="torrentsFilterRegexBox">
-                    <label for="torrentsFilterRegexBox" aria-label="QBT_TR_HTML(Use regular expression)QBT_TR[CONTEXT=MainWindow]" title="QBT_TR_HTML(Use regular expression)QBT_TR[CONTEXT=MainWindow]"></label>
+                    <button id="dashboardFiltersButton" type="button" aria-controls="filtersColumn" aria-expanded="false">
+                        <img src="images/view-categories.svg" alt="" width="18" height="18">
+                        <span>QBT_TR_HTML(Filters Sidebar)QBT_TR[CONTEXT=MainWindow]</span>
+                    </button>
+                    <input type="search" id="torrentsFilterInput" autocomplete="off" aria-describedby="dashboardFilterError" placeholder="QBT_TR_HTML(Filter torrent list...)QBT_TR[CONTEXT=MainWindow]" aria-label="QBT_TR_HTML(Filter torrent list...)QBT_TR[CONTEXT=MainWindow]" autocorrect="off" autocapitalize="none">
+                    <input type="checkbox" id="torrentsFilterRegexBox" aria-label="QBT_TR_HTML(Use regular expression)QBT_TR[CONTEXT=MainWindow]">
+                    <label for="torrentsFilterRegexBox" title="QBT_TR_HTML(Use regular expression)QBT_TR[CONTEXT=MainWindow]"><span aria-hidden="true">.*</span></label>
                     <label for="torrentsFilterSelect">QBT_TR_HTML(Filter by:)QBT_TR[CONTEXT=MainWindow]</label>
                     <select id="torrentsFilterSelect">
                         <option value="name" selected>QBT_TR_HTML(Name)QBT_TR[CONTEXT=MainWindow]</option>
@@ -170,11 +196,30 @@
                         <option value="infohash_v1">QBT_TR_HTML(Info Hash v1)QBT_TR[CONTEXT=MainWindow]</option>
                         <option value="infohash_v2">QBT_TR_HTML(Info Hash v2)QBT_TR[CONTEXT=MainWindow]</option>
                     </select>
+                    <span id="dashboardFilterError" role="status"></span>
                 </div>
+                <dl id="dashboardMetrics" class="dashboardMetrics">
+                    <div class="dashboardMetric">
+                        <dt>QBT_TR_HTML(Download speed)QBT_TR[CONTEXT=SpeedLimit]</dt>
+                        <dd id="dashboardDownloadSpeed">—</dd>
+                    </div>
+                    <div class="dashboardMetric">
+                        <dt>QBT_TR_HTML(Upload speed)QBT_TR[CONTEXT=SpeedLimit]</dt>
+                        <dd id="dashboardUploadSpeed">—</dd>
+                    </div>
+                    <div class="dashboardMetric">
+                        <dt>QBT_TR_HTML(Active)QBT_TR[CONTEXT=StatusFilterWidget]</dt>
+                        <dd id="dashboardActiveCount">—</dd>
+                    </div>
+                    <div class="dashboardMetric">
+                        <dt>QBT_TR_HTML(Free space)QBT_TR[CONTEXT=HttpServer]</dt>
+                        <dd id="dashboardFreeSpace">—</dd>
+                    </div>
+                </dl>
             </div>
         </div>
-        <div id="pageWrapper">
-        </div>
+        <main id="pageWrapper">
+        </main>
     </div>
     <ul id="torrentsTableMenu" class="contextMenu">
         <li><a href="#start"><img src="images/torrent-start.svg" alt="QBT_TR_HTML(Start)QBT_TR[CONTEXT=TransferListWidget]"> QBT_TR_HTML(Start)QBT_TR[CONTEXT=TransferListWidget]</a></li>
@@ -306,11 +351,11 @@
     </ul>
     <div id="desktopFooterWrapper">
         <div id="desktopFooter" style="overflow-x: auto; overflow-y: hidden;">
-            <span id="error_div"></span>
+            <span id="error_div" role="status"></span>
             <table style="margin-right: 5px; margin-left: auto; width: max-content;">
                 <tbody>
                     <tr>
-                        <td id="freeSpaceOnDisk"></td>
+                        <td id="freeSpaceOnDisk">—</td>
                         <td class="statusBarSeparator invisible"></td>
                         <td id="externalIPs" class="invisible"></td>
                         <td class="statusBarSeparator invisible"></td>
@@ -320,9 +365,9 @@
                         <td class="statusBarSeparator"></td>
                         <td style="cursor:pointer;"><img id="alternativeSpeedLimits" alt="QBT_TR_HTML(Alternative speed limits: Off)QBT_TR[CONTEXT=MainWindow]" title="QBT_TR_HTML(Alternative speed limits: Off)QBT_TR[CONTEXT=MainWindow]" src="images/slow_off.svg" style="height: 1.5em;"></td>
                         <td class="statusBarSeparator"></td>
-                        <td class="speedLabel"><img src="images/downloading.svg" alt="QBT_TR_HTML(Download speed icon)QBT_TR[CONTEXT=MainWindow]" style="height: 1.5em; margin: 0 5px -4px 0;"><span id="DlInfos"></span></td>
+                        <td class="speedLabel"><img src="images/downloading.svg" alt="QBT_TR_HTML(Download speed icon)QBT_TR[CONTEXT=MainWindow]" style="height: 1.5em; margin: 0 5px -4px 0;"><span id="DlInfos">—</span></td>
                         <td class="statusBarSeparator"></td>
-                        <td class="speedLabel"><img src="images/upload.svg" alt="QBT_TR_HTML(Upload speed icon)QBT_TR[CONTEXT=MainWindow]" style="height: 1.5em; margin: 0 5px -4px 0;"><span id="UpInfos"></span></td>
+                        <td class="speedLabel"><img src="images/upload.svg" alt="QBT_TR_HTML(Upload speed icon)QBT_TR[CONTEXT=MainWindow]" style="height: 1.5em; margin: 0 5px -4px 0;"><span id="UpInfos">—</span></td>
                     </tr>
                 </tbody>
             </table>
