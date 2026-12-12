@@ -1,0 +1,73 @@
+/* Mona Sans is distributed under the SIL OFL 1.1. See ../fonts/MonaSans-OFL.txt. */
+@font-face {
+    font-display: swap;
+    font-family: "Mona Sans";
+    font-style: normal;
+    font-weight: 200 900;
+    src: url("../fonts/MonaSans.woff2") format("woff2");
+}
+
+@font-face {
+    font-display: swap;
+    font-family: "Mona Sans Mono";
+    font-style: normal;
+    font-weight: 200 900;
+    src: url("../fonts/MonaSansMono.woff2") format("woff2");
+}
+
+:root {
+    --color-canvas: light-dark(#f6f7f9, #1a1d21);
+    --color-input: light-dark(#ffffff, #25292e);
+    --color-surface-hover: light-dark(#e9edf2, #30353c);
+    --color-selection: light-dark(#e0edfb, #233d59);
+    --color-focus: light-dark(#2868af, #86bcfa);
+    --color-border-control: light-dark(#b8c0ca, #535d68);
+    --color-accent-blue: light-dark(#2064ac, #519be2);
+    --color-text-blue: light-dark(#185fa9, #99cafe);
+    --color-text-orange: light-dark(#ad5c13, #e9ae64);
+    --color-text-red: light-dark(#be3540, #ff9299);
+    --color-text-green: light-dark(#1a8958, #51be89);
+    --color-text-white: #fdfcfc;
+    --color-text-disabled: light-dark(#788390, #8e98a5);
+    --color-text-muted: light-dark(#586574, #aab4c1);
+    --color-text-default: light-dark(#202832, #e2e7ed);
+    --color-background-primary: light-dark(#ffffff, #1f2328);
+    --color-background-blue: #0056b3;
+    --color-background-popup: light-dark(#ffffff, #24292f);
+    --color-background-default: light-dark(#f8fafc, #23272d);
+    --color-background-hover: light-dark(#40566a, #44566a);
+    --color-border-blue: light-dark(#0056b3, #81baff);
+    --color-border-default: light-dark(#e1e6eb, #363d46);
+    --color-action: light-dark(#2364a8, #85bbf0);
+    --color-action-hover: light-dark(#19568f, #9ac9f6);
+    --color-action-active: light-dark(#194875, #6ea9e3);
+    --color-action-text: light-dark(#ffffff, #102335);
+    --color-terminal: var(--color-canvas);
+    --shadow-overlay: 0 6px 20px light-dark(#101c2c18, #00000040);
+    --color-icon-hover: brightness(0) invert(100%);
+    --color-icon-muted: brightness(0) invert(35%);
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --font-mono: "Berkeley Mono", "IBM Plex Mono", "Mona Sans Mono", ui-monospace, "DejaVu Sans Mono", monospace;
+    --font-ui: "Mona Sans", system-ui, sans-serif;
+    --font-ui-control: 500 13px/1.5 var(--font-ui);
+    --font-ui-heading: 650 19px/1.4 var(--font-ui);
+    --font-ui-heading-compact: 650 17px/1.4 var(--font-ui);
+
+    color-scheme: light;
+}
+
+:root.dark {
+    --color-icon-muted: brightness(0) invert(78%);
+
+    color-scheme: dark;
+}
+
+:root[data-theme="system"] {
+    color-scheme: light dark;
+}

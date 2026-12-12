@@ -58,7 +58,28 @@
         <div id="desktopHeader">
             <div class="dashboardHeader">
                 <h1 class="dashboardBrand"><img src="images/qbittorrent-tray.svg" alt="" width="32" height="32">qBittorrent</h1>
+                <div id="mainWindowTabs" class="toolbarTabs">
+                    <menu id="mainWindowTabsList" class="tab-menu" role="tablist" aria-label="QBT_TR_HTML(Transfers)QBT_TR[CONTEXT=MainWindow]">
+                        <li id="transfersTabLink" role="presentation" class="selected">
+                            <button type="button" id="transfersTabButton" role="tab" aria-controls="mainColumn" aria-selected="true" tabindex="0"><img alt="" src="images/filter-all.svg" width="16" height="16">QBT_TR_HTML(Transfers)QBT_TR[CONTEXT=MainWindow]</button>
+                        </li>
+                        <li id="searchTabLink" role="presentation">
+                            <button type="button" id="searchTabButton" role="tab" aria-controls="searchTabColumn" aria-selected="false" tabindex="-1"><img alt="" src="images/edit-find.svg" width="16" height="16">QBT_TR_HTML(Search)QBT_TR[CONTEXT=MainWindow]</button>
+                        </li>
+                        <li id="rssTabLink" role="presentation">
+                            <button type="button" id="rssTabButton" role="tab" aria-controls="rssTabColumn" aria-selected="false" tabindex="-1"><img alt="" src="images/application-rss.svg" width="16" height="16">QBT_TR_HTML(RSS)QBT_TR[CONTEXT=MainWindow]</button>
+                        </li>
+                        <li id="logTabLink" role="presentation">
+                            <button type="button" id="logTabButton" role="tab" aria-controls="logTabColumn" aria-selected="false" tabindex="-1"><img alt="" src="images/help-contents.svg" width="16" height="16">QBT_TR_HTML(Execution Log)QBT_TR[CONTEXT=MainWindow]</button>
+                        </li>
+                    </menu>
+                    <div id="dashboardTabNotice" role="status"></div>
+                </div>
                 <span id="dashboardSyncStatus" class="dashboardSyncStatus" role="status" data-state="loading">QBT_TR_HTML(Connecting…)QBT_TR[CONTEXT=HttpServer]</span>
+                <div class="dashboardActions">
+                    <button type="button" id="torrentCreatorButton" title="QBT_TR_HTML(Torrent Creator)QBT_TR[CONTEXT=MainWindow]" aria-label="QBT_TR_HTML(Torrent Creator)QBT_TR[CONTEXT=MainWindow]"><img src="images/torrent-creator.svg" alt="" width="18" height="18"></button>
+                    <button type="button" id="preferencesButton" title="QBT_TR_HTML(Options)QBT_TR[CONTEXT=OptionsDialog]" aria-label="QBT_TR_HTML(Options)QBT_TR[CONTEXT=OptionsDialog]"><img src="images/configure.svg" alt="" width="18" height="18"></button>
+                </div>
                 <details id="dashboardCommands">
                     <summary>QBT_TR_HTML(More)QBT_TR[CONTEXT=MainWindow]</summary>
                     <nav id="desktopNavbar">
@@ -133,26 +154,9 @@
                 </details>
             </div>
             <div id="mochaToolbar">
-                <div id="mainWindowTabs" class="toolbarTabs">
-                    <menu id="mainWindowTabsList" class="tab-menu" role="tablist" aria-label="QBT_TR_HTML(Transfers)QBT_TR[CONTEXT=MainWindow]">
-                        <li id="transfersTabLink" role="presentation" class="selected">
-                            <button type="button" id="transfersTabButton" role="tab" aria-controls="mainColumn" aria-selected="true" tabindex="0"><img alt="" src="images/filter-all.svg" width="16" height="16">QBT_TR_HTML(Transfers)QBT_TR[CONTEXT=MainWindow]</button>
-                        </li>
-                        <li id="searchTabLink" role="presentation">
-                            <button type="button" id="searchTabButton" role="tab" aria-controls="searchTabColumn" aria-selected="false" tabindex="-1"><img alt="" src="images/edit-find.svg" width="16" height="16">QBT_TR_HTML(Search)QBT_TR[CONTEXT=MainWindow]</button>
-                        </li>
-                        <li id="rssTabLink" role="presentation">
-                            <button type="button" id="rssTabButton" role="tab" aria-controls="rssTabColumn" aria-selected="false" tabindex="-1"><img alt="" src="images/application-rss.svg" width="16" height="16">QBT_TR_HTML(RSS)QBT_TR[CONTEXT=MainWindow]</button>
-                        </li>
-                        <li id="logTabLink" role="presentation">
-                            <button type="button" id="logTabButton" role="tab" aria-controls="logTabColumn" aria-selected="false" tabindex="-1"><img alt="" src="images/help-contents.svg" width="16" height="16">QBT_TR_HTML(Execution Log)QBT_TR[CONTEXT=MainWindow]</button>
-                        </li>
-                    </menu>
-                    <div id="dashboardTabNotice" role="status"></div>
-                </div>
                 <div class="dashboardActions">
                     <details id="dashboardAddMenu" class="dashboardAddMenu">
-                        <summary id="dashboardAddSummary">QBT_TR_HTML(Add torrent)QBT_TR[CONTEXT=AddNewTorrentDialog]</summary>
+                        <summary id="dashboardAddSummary" title="QBT_TR_HTML(Add torrent)QBT_TR[CONTEXT=AddNewTorrentDialog]"><span>QBT_TR_HTML(Add torrent)QBT_TR[CONTEXT=AddNewTorrentDialog]</span></summary>
                         <div class="dashboardAddOptions">
                             <div id="uploadButton">
                                 <button type="button" id="dashboardUploadButton">
@@ -167,7 +171,7 @@
                             </button>
                         </div>
                     </details>
-                    <div id="dashboardSelectionActions">
+                    <div id="dashboardSelectionActions" hidden>
                         <button type="button" id="startButton" disabled title="QBT_TR_HTML(Start)QBT_TR[CONTEXT=TransferListWidget]" aria-label="QBT_TR_HTML(Start)QBT_TR[CONTEXT=TransferListWidget]"><img src="images/torrent-start.svg" alt="" width="18" height="18"><span>QBT_TR_HTML(Start)QBT_TR[CONTEXT=TransferListWidget]</span></button>
                         <button type="button" id="stopButton" disabled title="QBT_TR_HTML(Stop)QBT_TR[CONTEXT=TransferListWidget]" aria-label="QBT_TR_HTML(Stop)QBT_TR[CONTEXT=TransferListWidget]"><img src="images/torrent-stop.svg" alt="" width="18" height="18"><span>QBT_TR_HTML(Stop)QBT_TR[CONTEXT=TransferListWidget]</span></button>
                         <button type="button" id="deleteButton" disabled title="QBT_TR_HTML(Remove)QBT_TR[CONTEXT=TransferListWidget]" aria-label="QBT_TR_HTML(Remove)QBT_TR[CONTEXT=TransferListWidget]"><img src="images/list-remove.svg" alt="" width="18" height="18"><span>QBT_TR_HTML(Remove)QBT_TR[CONTEXT=TransferListWidget]</span></button>
@@ -178,24 +182,24 @@
                             <button type="button" id="bottomPrioButton" disabled title="QBT_TR_HTML(Move to the bottom of the queue)QBT_TR[CONTEXT=MainWindow]" aria-label="QBT_TR_HTML(Bottom of Queue)QBT_TR[CONTEXT=MainWindow]"><img src="images/go-bottom.svg" alt="" width="18" height="18"></button>
                         </span>
                     </div>
-                    <button type="button" id="torrentCreatorButton" title="QBT_TR_HTML(Torrent Creator)QBT_TR[CONTEXT=MainWindow]" aria-label="QBT_TR_HTML(Torrent Creator)QBT_TR[CONTEXT=MainWindow]"><img src="images/torrent-creator.svg" alt="" width="18" height="18"></button>
-                    <button type="button" id="preferencesButton" title="QBT_TR_HTML(Options)QBT_TR[CONTEXT=OptionsDialog]" aria-label="QBT_TR_HTML(Options)QBT_TR[CONTEXT=OptionsDialog]"><img src="images/configure.svg" alt="" width="18" height="18"></button>
                 </div>
                 <div id="torrentsFilterToolbar">
-                    <button id="dashboardFiltersButton" type="button" aria-controls="filtersColumn" aria-expanded="false">
+                    <button id="dashboardFiltersButton" type="button" aria-controls="filtersColumn" aria-expanded="false" title="QBT_TR_HTML(Filters Sidebar)QBT_TR[CONTEXT=MainWindow]" aria-label="QBT_TR_HTML(Filters Sidebar)QBT_TR[CONTEXT=MainWindow]">
                         <img src="images/view-categories.svg" alt="" width="18" height="18">
-                        <span>QBT_TR_HTML(Filters Sidebar)QBT_TR[CONTEXT=MainWindow]</span>
                     </button>
-                    <input type="search" id="torrentsFilterInput" autocomplete="off" aria-describedby="dashboardFilterError" placeholder="QBT_TR_HTML(Filter torrent list...)QBT_TR[CONTEXT=MainWindow]" aria-label="QBT_TR_HTML(Filter torrent list...)QBT_TR[CONTEXT=MainWindow]" autocorrect="off" autocapitalize="none">
-                    <input type="checkbox" id="torrentsFilterRegexBox" aria-label="QBT_TR_HTML(Use regular expression)QBT_TR[CONTEXT=MainWindow]">
-                    <label for="torrentsFilterRegexBox" title="QBT_TR_HTML(Use regular expression)QBT_TR[CONTEXT=MainWindow]"><span aria-hidden="true">.*</span></label>
-                    <label for="torrentsFilterSelect">QBT_TR_HTML(Filter by:)QBT_TR[CONTEXT=MainWindow]</label>
-                    <select id="torrentsFilterSelect">
-                        <option value="name" selected>QBT_TR_HTML(Name)QBT_TR[CONTEXT=MainWindow]</option>
-                        <option value="save_path">QBT_TR_HTML(Save Path)QBT_TR[CONTEXT=MainWindow]</option>
-                        <option value="infohash_v1">QBT_TR_HTML(Info Hash v1)QBT_TR[CONTEXT=MainWindow]</option>
-                        <option value="infohash_v2">QBT_TR_HTML(Info Hash v2)QBT_TR[CONTEXT=MainWindow]</option>
-                    </select>
+                    <div class="torrentSearch">
+                        <img src="images/edit-find.svg" width="16" height="16" alt="">
+                        <input type="search" id="torrentsFilterInput" autocomplete="off" aria-describedby="dashboardFilterError" placeholder="QBT_TR_HTML(Filter torrent list...)QBT_TR[CONTEXT=MainWindow]" aria-label="QBT_TR_HTML(Filter torrent list...)QBT_TR[CONTEXT=MainWindow]" autocorrect="off" autocapitalize="none">
+                        <input type="checkbox" id="torrentsFilterRegexBox" class="dashboardVisuallyHidden" aria-label="QBT_TR_HTML(Use regular expression)QBT_TR[CONTEXT=MainWindow]">
+                        <label for="torrentsFilterRegexBox" title="QBT_TR_HTML(Use regular expression)QBT_TR[CONTEXT=MainWindow]"><span aria-hidden="true">.*</span></label>
+                        <label class="dashboardVisuallyHidden" for="torrentsFilterSelect">QBT_TR_HTML(Filter by:)QBT_TR[CONTEXT=MainWindow]</label>
+                        <select id="torrentsFilterSelect">
+                            <option value="name" selected>QBT_TR_HTML(Name)QBT_TR[CONTEXT=MainWindow]</option>
+                            <option value="save_path">QBT_TR_HTML(Save Path)QBT_TR[CONTEXT=MainWindow]</option>
+                            <option value="infohash_v1">QBT_TR_HTML(Info Hash v1)QBT_TR[CONTEXT=MainWindow]</option>
+                            <option value="infohash_v2">QBT_TR_HTML(Info Hash v2)QBT_TR[CONTEXT=MainWindow]</option>
+                        </select>
+                    </div>
                     <span id="dashboardFilterError" role="status"></span>
                 </div>
                 <dl id="dashboardMetrics" class="dashboardMetrics">
@@ -352,9 +356,10 @@
     <div id="desktopFooterWrapper">
         <div id="desktopFooter" style="overflow-x: auto; overflow-y: hidden;">
             <span id="error_div" role="status"></span>
-            <table style="margin-right: 5px; margin-left: auto; width: max-content;">
+            <table>
                 <tbody>
                     <tr>
+                        <td class="activeTransfers">QBT_TR_HTML(Active)QBT_TR[CONTEXT=StatusFilterWidget] <span id="footerActiveCount">—</span></td>
                         <td id="freeSpaceOnDisk">—</td>
                         <td class="statusBarSeparator invisible"></td>
                         <td id="externalIPs" class="invisible"></td>

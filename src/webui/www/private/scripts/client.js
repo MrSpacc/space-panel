@@ -699,6 +699,12 @@ window.addEventListener("DOMContentLoaded", async (event) => {
     // After Show Top Toolbar
     MochaUI.Desktop.setDesktopSize();
 
+    const layoutObserver = new ResizeObserver(() => {
+        MochaUI.Desktop.setDesktopSize();
+    });
+    layoutObserver.observe(document.getElementById("desktopHeader"));
+    layoutObserver.observe(document.getElementById("desktopFooterWrapper"));
+
     let syncMainDataLastResponseId = 0;
     const serverState = {};
 
@@ -789,7 +795,15 @@ window.addEventListener("DOMContentLoaded", async (event) => {
             if (filterEl.classList.toggle("invisible", hideFilter))
                 return;
         }
-        filterEl.firstElementChild.lastChild.textContent = filterTitle.replace("%1", filterTorrentCount);
+        const link = filterEl.firstElementChild;
+        const label = filterTitle.replace(/\s*[(（]%1[)）]/u, "");
+        if (label === filterTitle) {
+            link.lastChild.textContent = filterTitle.replace("%1", filterTorrentCount);
+            return;
+        }
+
+        link.lastChild.textContent = label;
+        link.dataset.count = filterTorrentCount;
     };
 
     const updateFiltersList = () => {
@@ -830,7 +844,8 @@ window.addEventListener("DOMContentLoaded", async (event) => {
             categoryFilterItem.classList.toggle("selectedFilter", (category === selectedCategory));
 
             const span = categoryFilterItem.firstElementChild;
-            span.lastElementChild.textContent = `${text} (${count})`;
+            span.lastElementChild.textContent = text;
+            span.dataset.count = count;
 
             return categoryFilterItem;
         };
@@ -948,7 +963,8 @@ window.addEventListener("DOMContentLoaded", async (event) => {
             tagFilterItem.classList.toggle("selectedFilter", (tag === selectedTag));
 
             const span = tagFilterItem.firstElementChild;
-            span.lastChild.textContent = `${text} (${count})`;
+            span.lastChild.textContent = text;
+            span.dataset.count = count;
 
             return tagFilterItem;
         };
@@ -1002,7 +1018,8 @@ window.addEventListener("DOMContentLoaded", async (event) => {
             trackerFilterItem.classList.toggle("selectedFilter", (host === selectedTracker));
 
             const span = trackerFilterItem.firstElementChild;
-            span.lastChild.textContent = `${text} (${count})`;
+            span.lastChild.textContent = text;
+            span.dataset.count = count;
 
             switch (host) {
                 case TRACKERS_ANNOUNCE_ERROR:
@@ -1108,8 +1125,15 @@ window.addEventListener("DOMContentLoaded", async (event) => {
     const updateSelectionActions = (hasSelection) => {
         const transfersActive = document.getElementById("transfersTabButton").getAttribute("aria-selected") === "true";
         const disabled = !hasSelection || !transfersActive;
+        document.getElementById("dashboardSelectionActions").hidden = disabled;
         for (const button of selectionButtons)
             button.disabled = disabled;
+
+        if (!disabled) {
+            const available = torrentsTable.selectedActionAvailability();
+            document.getElementById("startButton").disabled = !available.start;
+            document.getElementById("stopButton").disabled = !available.stop;
+        }
     };
 
     const syncMainData = async () => {
@@ -1280,7 +1304,9 @@ window.addEventListener("DOMContentLoaded", async (event) => {
 
             const table = document.getElementById("torrentsTableDiv");
             table.toggleAttribute("data-has-torrents", torrentsTable.getRowSize() > 0);
-            document.getElementById("dashboardActiveCount").textContent = torrentsTable.getFilteredTorrentsNumber("active", CATEGORIES_ALL, TAGS_ALL, TRACKERS_ALL);
+            const activeCount = torrentsTable.getFilteredTorrentsNumber("active", CATEGORIES_ALL, TAGS_ALL, TRACKERS_ALL);
+            document.getElementById("dashboardActiveCount").textContent = activeCount;
+            document.getElementById("footerActiveCount").textContent = activeCount;
 
             if (responseJSON["server_state"]) {
                 const tmp = responseJSON["server_state"];
@@ -1311,6 +1337,7 @@ window.addEventListener("DOMContentLoaded", async (event) => {
                 torrentsTable.reselectRows(torrentsTableSelectedRows.filter(id => visibleRows.has(id)));
             }
 
+            updateSelectionActions(torrentsTable.getSelectedRowId() !== "");
             syncMainDataLastResponseId = responseJSON["rid"] ?? 0;
             const connectionText = document.getElementById("connectionStatus").alt;
             syncStatus.dataset.connection = serverState.connection_status ?? "";
@@ -1329,7 +1356,7 @@ window.addEventListener("DOMContentLoaded", async (event) => {
         finally {
             if (syncStatus.dataset.state === "error") {
                 for (const id of ["dashboardDownloadSpeed", "dashboardUploadSpeed", "dashboardActiveCount",
-                    "dashboardFreeSpace", "DlInfos", "UpInfos", "freeSpaceOnDisk"])
+                    "dashboardFreeSpace", "footerActiveCount", "DlInfos", "UpInfos", "freeSpaceOnDisk"])
                     document.getElementById(id).textContent = "—";
             }
 
@@ -1921,8 +1948,10 @@ window.addEventListener("DOMContentLoaded", async (event) => {
     let prop_h = localPreferences.get("properties_height_rel");
     if (prop_h !== null)
         prop_h = Number(prop_h) * Window.getSize().y;
+    else if (window.matchMedia("(max-width: 640px)").matches)
+        prop_h = Math.min(120, Window.getSize().y / 5);
     else
-        prop_h = Window.getSize().y / 2;
+        prop_h = Math.min(300, Window.getSize().y / 4);
     new MochaUI.Panel({
         id: "propertiesPanel",
         title: "Panel",
@@ -1975,14 +2004,16 @@ window.addEventListener("DOMContentLoaded", async (event) => {
             }
         },
         onContentLoaded: function() {
-            this.panelHeaderCollapseBoxEl.addEvent("click", (event) => {
+            const savedCollapseState = localPreferences.get("properties_panel_collapsed");
+            let followSelection = savedCollapseState === null;
+            let adjustingPanel = false;
+            this.panelHeaderCollapseBoxEl.addEventListener("click", () => {
+                if (adjustingPanel)
+                    return;
+
+                followSelection = false;
                 localPreferences.set("properties_panel_collapsed", this.isCollapsed.toString());
             });
-
-            const togglePropertiesPanel = () => {
-                this.collapseToggleEl.click();
-                localPreferences.set("properties_panel_collapsed", this.isCollapsed.toString());
-            };
 
             const selectTab = (tabID) => {
                 const isAlreadySelected = this.panelHeaderEl.getElementById(tabID).classList.contains("selected");
@@ -1998,15 +2029,29 @@ window.addEventListener("DOMContentLoaded", async (event) => {
                 }
 
                 if (isAlreadySelected || this.isCollapsed)
-                    togglePropertiesPanel();
+                    this.collapseToggleEl.click();
             };
 
             const lastUsedTab = localPreferences.get("selected_properties_tab", "propGeneralLink");
             selectTab(lastUsedTab);
 
-            const startCollapsed = localPreferences.get("properties_panel_collapsed", "false") === "true";
-            if (startCollapsed)
-                togglePropertiesPanel();
+            // Show details on selection until the user chooses a panel state.
+            const setCollapsed = (collapsed) => {
+                if (collapsed === this.isCollapsed)
+                    return;
+
+                adjustingPanel = true;
+                this.collapseToggleEl.click();
+                adjustingPanel = false;
+                const filesOpen = !this.isCollapsed && document.getElementById("propFilesLink").classList.contains("selected");
+                document.getElementById("torrentFilesFilterToolbar").classList.toggle("invisible", !filesOpen);
+            };
+            const hasSelection = transferListReady && (torrentsTable.getSelectedRowId() !== "");
+            setCollapsed(followSelection ? !hasSelection : (savedCollapseState === "true"));
+            document.getElementById("mainColumn").addEventListener("torrentselectionchanged", (event) => {
+                if (followSelection)
+                    setCollapsed(!event.detail);
+            }, { capture: true });
 
             this.panelHeaderContentEl.addEventListener("click", (e) => {
                 const selectedTab = e.target.closest("li");

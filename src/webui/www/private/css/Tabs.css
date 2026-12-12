@@ -43,8 +43,8 @@ Required by:
 .tab-menu li a {
     align-items: center;
     background-color: var(--color-background-default);
-    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-    color: var(--color-text-default);
+    border-bottom: 1px solid transparent;
+    color: var(--color-text-muted);
     display: flex;
     gap: 5px;
     margin-left: 6px;
@@ -61,6 +61,6 @@ Required by:
 }
 
 .tab-menu li.selected a {
-    background-color: var(--color-selection);
-    color: var(--color-text-blue);
+    border-bottom-color: currentcolor;
+    color: var(--color-text-default);
 }

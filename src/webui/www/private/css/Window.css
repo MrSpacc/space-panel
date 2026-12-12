@@ -21,8 +21,9 @@ Required by:
 .mocha {
     background-color: var(--color-background-popup);
     border-radius: var(--radius-md);
-    box-shadow: 0 8px 24px #00000038;
     display: none;
+    box-shadow: var(--shadow-overlay);
+    outline: 1px solid var(--color-border-default);
     overflow: hidden;
 }
 
@@ -47,7 +48,8 @@ Required by:
 */
 
 .mochaTitlebar {
-    background-color: var(--color-background-popup);
+    background-color: var(--color-background-default);
+    border-bottom: 1px solid var(--color-border-default);
     border-radius: var(--radius-md);
     overflow: hidden;
     width: 100%;
@@ -372,8 +374,8 @@ div.mochaToolbarWrapper.bottom {
 #preferencesPage .mochaOverlay {
     display: flex;
     flex-direction: column;
-    max-height: calc(100dvh - 22px);
-    max-width: calc(100dvw - 22px);
+    height: 100% !important; /* Override MochaUI's automatic overlay height. */
+    max-width: 100%;
 }
 
 #preferencesPage .mochaTitlebar,
@@ -386,13 +388,36 @@ div.mochaToolbarWrapper.bottom {
     flex-wrap: wrap;
     gap: 2px;
     overflow: visible;
-    padding: 2px var(--space-2);
+    padding: var(--space-1) var(--space-2);
+}
+
+#preferencesTabs li {
+    flex-grow: 1;
+    max-width: 100%;
 }
 
 #preferencesTabs li a {
+    background: transparent;
+    border: 0;
     border-radius: var(--radius-sm);
+    justify-content: center;
     margin: 0;
-    padding: 5px 8px;
+    overflow-wrap: anywhere;
+    padding: 8px;
+}
+
+#preferencesTabs img {
+    display: none;
+}
+
+#preferencesTabs li:hover a {
+    background: var(--color-surface-hover);
+}
+
+#preferencesTabs li.selected a {
+    background: var(--color-selection);
+    color: var(--color-text-blue);
+    font-weight: 600;
 }
 
 #preferencesPage .mochaContentBorder,
@@ -409,11 +434,67 @@ div.mochaToolbarWrapper.bottom {
     overflow: hidden !important;
 }
 
+#preferencesPage .mochaContent {
+    display: flex !important; /* MochaUI sets display: block inline after loading the view. */
+}
+
 #preferencesPage .PrefTab:not(.invisible) {
     flex: 1 1 auto;
     min-height: 0;
     overflow: auto;
+    overscroll-behavior: contain;
     scrollbar-gutter: stable;
+}
+
+#preferencesPage .PrefTab:focus-visible {
+    outline-offset: -2px;
+}
+
+#preferencesPage fieldset.settings {
+    border: 0;
+    margin: 0;
+    min-inline-size: 0;
+    padding: var(--space-1) var(--space-2);
+}
+
+#preferencesPage .PrefTab > fieldset.settings {
+    padding-bottom: var(--space-4);
+}
+
+#preferencesPage .PrefTab > fieldset.settings:not(:last-child) {
+    border-bottom: 1px solid var(--color-border-default);
+    margin-bottom: var(--space-3);
+}
+
+#preferencesPage fieldset.settings legend {
+    font-weight: 600;
+    margin: 0;
+    padding: 0 0 var(--space-1);
+}
+
+#preferencesPage .PrefTab > fieldset.settings > legend {
+    font-size: 14px;
+}
+
+#preferencesPage #savedLocations {
+    font-family: var(--font-mono);
+    margin-top: var(--space-2);
+}
+
+#preferencesPage .preferenceSelectRow {
+    align-items: center;
+    display: grid;
+    gap: var(--space-2);
+    grid-template-columns: min(45%, 180px) minmax(0, 220px);
+}
+
+#preferencesPage .preferenceSelectRow + .preferenceSelectRow {
+    margin-top: var(--space-1);
+}
+
+#preferencesPage .preferenceSelectRow select {
+    min-width: 0;
+    width: 100%;
 }
 
 #preferencesPage .mochaContent > div:has(> #dashboardSavePreferences) {
@@ -451,7 +532,43 @@ div.mochaToolbarWrapper.bottom {
         min-height: 34px;
     }
 
+    #preferencesPage :is(label, legend) {
+        overflow-wrap: anywhere;
+    }
+
+    #preferencesPage #AdvancedTab fieldset.settings > table {
+        table-layout: fixed;
+    }
+
+    #preferencesPage #AdvancedTab fieldset.settings > table > tbody > tr > td:first-child {
+        width: 52%;
+    }
+
+    #BehaviorTab table {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    #BehaviorTab table:has(#filelog_backup_checkbox) td:first-child {
+        width: 24px;
+    }
+
+    #preferencesPage :is(#BehaviorTab, #AdvancedTab) :is(input, select, textarea) {
+        max-width: 100%;
+    }
+
     #preferencesPage .mochaContent > div:has(> #dashboardSavePreferences) button {
         min-height: 44px;
+    }
+}
+
+@media (width <= 460px) {
+    #preferencesPage .preferenceSelectRow {
+        gap: var(--space-1);
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #preferencesPage .preferenceSelectRow select {
+        min-height: 36px;
     }
 }

@@ -1111,17 +1111,17 @@ window.qBittorrent.DynamicTable ??= (() => {
     class TorrentsTable extends DynamicTable {
         setupVirtualList() {
             super.setupVirtualList();
-            this.rowHeight = (clientData.get("display_density") === "compact") ? 18 : 22;
+            this.rowHeight = (clientData.get("display_density") === "compact") ? 18 : 32;
         }
 
         initColumns() {
             this.newColumn("priority", "", "#", 30, true);
             this.newColumn("state_icon", "", "QBT_TR_JS(Status Icon)QBT_TR[CONTEXT=TransferListModel]", 30, false);
-            this.newColumn("name", "", "QBT_TR_JS(Name)QBT_TR[CONTEXT=TransferListModel]", 200, true);
+            this.newColumn("name", "", "QBT_TR_JS(Name)QBT_TR[CONTEXT=TransferListModel]", 270, true);
             this.newColumn("size", "", "QBT_TR_JS(Size)QBT_TR[CONTEXT=TransferListModel]", 100, true);
             this.newColumn("total_size", "", "QBT_TR_JS(Total Size)QBT_TR[CONTEXT=TransferListModel]", 100, false);
             this.newColumn("progress", "", "QBT_TR_JS(Progress)QBT_TR[CONTEXT=TransferListModel]", 85, true);
-            this.newColumn("status", "", "QBT_TR_JS(Status)QBT_TR[CONTEXT=TransferListModel]", 100, true);
+            this.newColumn("status", "", "QBT_TR_JS(Status)QBT_TR[CONTEXT=TransferListModel]", 125, true);
             this.newColumn("num_seeds", "", "QBT_TR_JS(Seeds)QBT_TR[CONTEXT=TransferListModel]", 100, true);
             this.newColumn("num_leechs", "", "QBT_TR_JS(Peers)QBT_TR[CONTEXT=TransferListModel]", 100, true);
             this.newColumn("dlspeed", "", "QBT_TR_JS(Down Speed)QBT_TR[CONTEXT=TransferListModel]", 100, true);

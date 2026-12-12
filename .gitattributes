@@ -5,6 +5,7 @@ core.eol=lf
 *.png binary
 *.qm binary
 *.zip binary
+*.woff2 binary
 
 dist/windows/license.txt text eol=crlf
 test/testdata/crlf.txt text eol=crlf

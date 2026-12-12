@@ -1,12 +1,12 @@
 #desktop {
-    --dashboard-control-height: 36px;
+    --dashboard-control-height: 34px;
 
-    background-color: var(--color-canvas);
+    background: var(--color-background-primary);
     min-width: 0;
 }
 
 #desktopHeader {
-    --dashboard-gutter: clamp(10px, 2vw, 24px);
+    --dashboard-gutter: clamp(12px, 1.5vw, 22px);
 
     background: var(--color-background-primary);
     border-bottom: 1px solid var(--color-border-default);
@@ -14,27 +14,25 @@
 
 .dashboardHeader {
     align-items: center;
-    background: var(--color-background-popup);
     border-bottom: 1px solid var(--color-border-default);
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-6);
+    gap: var(--space-2);
     min-height: 56px;
-    padding: var(--space-2) var(--dashboard-gutter);
+    padding-inline: var(--dashboard-gutter);
 }
 
 .dashboardBrand {
     align-items: center;
     display: flex;
-    font-size: 21px;
-    font-weight: 700;
+    font: var(--font-ui-heading);
     gap: var(--space-2);
     letter-spacing: -0.035em;
-    line-height: 1.15;
+    margin-inline-end: var(--space-6);
 }
 
 .dashboardBrand img {
-    flex-shrink: 0;
+    height: 28px;
+    width: 28px;
 }
 
 .dashboardSyncStatus {
@@ -43,8 +41,7 @@
     display: flex;
     font-size: 12px;
     gap: var(--space-2);
-    margin-inline-start: auto;
-    max-width: 100%;
+    margin-inline-end: var(--space-3);
     overflow-wrap: anywhere;
 }
 
@@ -52,88 +49,102 @@
     display: none;
 }
 
-.dashboardSyncStatus[data-state="ready"][data-connection="connected"] {
-    color: var(--color-text-green);
+.dashboardSyncStatus::before {
+    background: currentcolor;
+    border-radius: 50%;
+    content: "";
+    flex: none;
+    height: 7px;
+    width: 7px;
 }
 
-.dashboardSyncStatus[data-state="ready"][data-connection="firewalled"] {
-    color: var(--color-text-orange);
+.dashboardSyncStatus[data-connection="connected"]::before {
+    background: var(--color-text-green);
+}
+
+.dashboardSyncStatus[data-connection="firewalled"]::before {
+    background: var(--color-text-orange);
 }
 
 .dashboardSyncStatus[data-state="error"] {
     color: var(--color-text-red);
 }
 
-.dashboardMetrics {
-    gap: var(--space-2);
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin: 0;
-    padding: 0;
+/* When the status bar is hidden, keep transfer figures alongside the tools. */
+body:has(#desktopFooterWrapper.invisible) .dashboardMetrics:not(.invisible) {
+    display: flex;
 }
 
-.dashboardMetrics:not(.invisible) {
-    display: grid;
+.dashboardMetrics {
+    color: var(--color-text-muted);
+    display: none;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    font-size: 12px;
+    gap: var(--space-1) var(--space-6);
+    margin: 0;
 }
 
 .dashboardMetric {
-    background: var(--color-background-popup);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-md);
-    min-width: 0;
-    padding: var(--space-2) var(--space-3);
+    align-items: baseline;
+    display: flex;
+    gap: var(--space-2);
 }
 
-.dashboardMetric :is(dt, .dashboardMetricLabel) {
-    color: var(--color-text-muted);
-    font-size: 12px;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
+.dashboardMetric dt {
+    font-weight: 400;
 }
 
-.dashboardMetric :is(dd, .dashboardMetricValue) {
-    font-size: 18px;
-    font-variant-numeric: tabular-nums;
-    font-weight: 650;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
+.dashboardMetric dd {
+    color: var(--color-text-default);
+    font-family: var(--font-mono);
+    padding: 0;
 }
 
 #mochaToolbar:not(.invisible) {
-    display: grid;
-    gap: var(--space-2);
-    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
     margin: 0;
     overflow: visible;
-    padding: var(--space-3) var(--dashboard-gutter);
+    padding: 10px var(--dashboard-gutter);
 }
 
 .dashboardActions,
+#dashboardSelectionActions:not([hidden]),
 #queueingButtons:not(.invisible),
 #torrentsFilterToolbar:not(.invisible) {
     align-items: center;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: var(--space-1);
     min-width: 0;
 }
 
+#dashboardSelectionActions:not([hidden]) {
+    margin-inline-start: var(--space-2);
+}
+
+#queueingButtons:not(.invisible) {
+    border-inline-start: 1px solid var(--color-border-default);
+    padding-inline-start: var(--space-2);
+}
+
 .dashboardActions button,
-.dashboardUpload,
 #dashboardAddMenu > summary,
 #dashboardCommands > summary,
 #dashboardFiltersButton,
 .dashboardEmpty button {
     align-items: center;
-    background: var(--color-input);
-    border: 1px solid var(--color-border-control);
+    background: transparent;
+    border: 0;
     border-radius: var(--radius-sm);
     color: var(--color-text-default);
     cursor: pointer;
     display: inline-flex;
-    font-size: 14px;
-    font-weight: 600;
+    font: var(--font-ui-control);
     gap: 6px;
-    line-height: 1.25;
     max-width: 100%;
     min-height: var(--dashboard-control-height, 36px);
     min-width: var(--dashboard-control-height, 36px);
@@ -143,6 +154,7 @@
 
 .dashboardActions button:has(> img:only-child) {
     justify-content: center;
+    padding-inline: var(--space-2);
 }
 
 .dashboardActions :is(button, label, summary) img,
@@ -153,18 +165,19 @@
 
 #dashboardAddMenu > summary,
 .dashboardEmpty #dashboardEmptyAddLink {
-    background: var(--color-accent-blue);
-    border-color: transparent;
-    color: var(--color-text-white);
+    background: var(--color-action);
+    color: var(--color-action-text);
+    font-weight: 600;
+    padding-inline: var(--space-3);
 }
 
-#dashboardAddMenu > summary img,
-.dashboardEmpty #dashboardEmptyAddLink img {
-    filter: var(--color-icon-hover);
+#dashboardAddMenu > summary::before,
+.dashboardEmpty #dashboardEmptyAddLink::before {
+    content: "+" / "";
+    font: 400 19px/1 var(--font-mono);
 }
 
 .dashboardActions button:not(:disabled, [aria-disabled="true"]):hover,
-.dashboardUpload:hover,
 #dashboardCommands[open] > summary,
 #dashboardCommands > summary:hover,
 #dashboardFiltersButton:hover,
@@ -182,18 +195,16 @@
 #dashboardAddMenu > summary:hover,
 #dashboardAddMenu[open] > summary,
 .dashboardEmpty #dashboardEmptyAddLink:hover {
-    background: var(--color-background-hover);
+    background: var(--color-action-hover);
 }
 
 #dashboardAddMenu > summary:active,
 .dashboardEmpty #dashboardEmptyAddLink:active {
-    background: var(--color-accent-active);
+    background: var(--color-action-active);
 }
 
 .dashboardActions button:is(:disabled, [aria-disabled="true"]),
 .dashboardEmpty button:disabled {
-    background: var(--color-background-primary);
-    border-color: var(--color-border-default);
     color: var(--color-text-disabled);
     cursor: default;
 }
@@ -213,40 +224,39 @@
 #mainWindowTabs {
     float: none;
     margin: 0;
+    margin-inline-end: auto;
     min-width: 0;
 }
 
 #mainWindowTabs .tab-menu {
-    gap: var(--space-1);
-    padding: 2px;
+    gap: var(--space-4);
+    scrollbar-width: thin;
 }
 
 #mainWindowTabs .tab-menu button {
-    align-items: center;
     background: transparent;
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    display: flex;
-    font-size: 14px;
-    font-weight: 600;
-    gap: 6px;
-    min-height: var(--dashboard-control-height);
-    padding: 5px 10px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    color: var(--color-text-muted);
+    font: var(--font-ui-control);
+    min-height: 56px;
+    padding: 2px var(--space-1) 0;
     white-space: nowrap;
 }
 
 #mainWindowTabs .tab-menu button img {
-    filter: var(--color-icon-muted);
+    display: none;
 }
 
 #mainWindowTabs .tab-menu button:hover {
-    background: var(--color-surface-hover);
+    color: var(--color-text-default);
 }
 
-#mainWindowTabs .tab-menu :is(.selected button, button[aria-selected="true"]) {
-    background: var(--color-selection);
-    border-color: var(--color-border-blue);
-    color: var(--color-text-blue);
+#mainWindowTabs .tab-menu button[aria-selected="true"] {
+    border-color: var(--color-text-blue);
+    color: var(--color-text-default);
+    font-weight: 600;
 }
 
 #dashboardTabNotice:not(:empty) {
@@ -262,45 +272,77 @@
 }
 
 #torrentsFilterToolbar {
+    flex: 0 1 420px;
+    margin-inline-start: auto;
+}
+
+#dashboardFiltersButton {
+    justify-content: center;
+    padding: 0;
+}
+
+.torrentSearch {
+    align-items: center;
+    background: var(--color-canvas);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    padding-inline-start: 10px;
     position: relative;
 }
 
+.torrentSearch > img {
+    filter: var(--color-icon-muted);
+}
+
+.torrentSearch:has(input[type="search"]:focus) {
+    border-color: var(--color-focus);
+}
+
 #torrentsFilterInput {
-    background-color: var(--color-input);
-    background-position: 8px center;
-    border-color: var(--color-border-control);
-    border-radius: var(--radius-sm);
-    flex: 0 1 24rem;
-    min-height: var(--dashboard-control-height);
-    min-width: 8rem;
-    padding-inline-start: 32px;
+    background: transparent;
+    border: 0;
+    flex: 1;
+    height: calc(var(--dashboard-control-height) - 2px);
+    min-width: 0;
+    outline-offset: -2px;
+    padding-inline: var(--space-2);
 }
 
 #torrentsFilterSelect {
-    max-width: 100%;
-    min-height: var(--dashboard-control-height);
+    background: transparent;
+    border: 0;
+    border-inline-start: 1px solid var(--color-border-default);
+    border-radius: 0;
+    color: var(--color-text-muted);
+    height: calc(var(--dashboard-control-height) - 2px);
+    max-width: 36%;
+    outline-offset: -2px;
+    padding-inline: var(--space-2);
 }
 
-#torrentsFilterRegexBox#dashboardFilterError:not(:empty) {
+#dashboardFilterError:not(:empty) {
     color: var(--color-text-red);
-    font-size: 13px;
-}
-
-.dashboardVisuallyHidden {
-    display: block;
+    flex-basis: 100%;
 }
 
 #torrentsFilterRegexBox + label {
-    background-color: var(--color-input);
-    border-color: var(--color-border-control);
-    height: var(--dashboard-control-height);
-    margin: 0;
+    align-items: center;
+    border: 0;
+    color: var(--color-text-muted);
+    display: inline-flex;
+    font: 500 14px/1 var(--font-mono);
+    height: calc(var(--dashboard-control-height) - 2px);
+    justify-content: center;
     width: var(--dashboard-control-height);
 }
 
 #torrentsFilterRegexBox:checked + label {
-    background-color: var(--color-selection);
-    border-color: var(--color-border-blue);
+    background: var(--color-selection);
+    color: var(--color-text-blue);
+    font-weight: 700;
 }
 
 .dashboardVisuallyHidden {
@@ -312,7 +354,6 @@
     width: 1px;
 }
 
-.dashboardUpload:has(+ input:focus-visible),
 #torrentsFilterRegexBox:focus-visible + label {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
@@ -353,7 +394,7 @@
     background: var(--color-background-popup);
     border: 1px solid var(--color-border-default);
     border-radius: var(--radius-md);
-    box-shadow: 0 8px 18px #00000026;
+    box-shadow: var(--shadow-overlay);
     inset-block-start: calc(100% + var(--space-1));
     max-height: min(60dvh, 30rem);
     max-width: calc(100vw - 24px);
@@ -453,43 +494,60 @@
 }
 
 #filtersColumn {
-    background: var(--color-background-primary);
+    background: var(--color-canvas);
     max-width: clamp(120px, 45vw, 440px);
     min-width: 100px;
 }
 
 #Filters .filterWrapper {
-    margin: var(--space-2);
+    margin: var(--space-3) var(--space-2);
 }
 
 #Filters .filterTitle {
+    align-items: center;
     color: var(--color-text-muted);
     font-size: 11px;
+    font-weight: 600;
     letter-spacing: 0.045em;
+    padding: var(--space-2);
+}
+
+#Filters .filterTitle img {
+    filter: var(--color-icon-muted);
+    margin-inline-start: auto;
+    order: 1;
 }
 
 #Filters .filterList span.link {
     border-radius: var(--radius-sm);
-    padding: 5px 7px;
+    gap: var(--space-2);
+    padding: 6px var(--space-2);
+    text-overflow: ellipsis;
 }
 
-#Filters .filterList span.link:hover,
-#Filters .selectedFilter > span.link {
-    color: var(--color-text-default);
+#Filters .link[data-count]::after {
+    color: var(--color-text-muted);
+    content: attr(data-count);
+    font: 400 12px/1.5 var(--font-mono);
+    margin-inline-start: auto;
 }
 
 #Filters .filterList span.link:hover {
     background: var(--color-surface-hover);
+    color: var(--color-text-default);
 }
 
 #Filters .selectedFilter > span.link {
     background: var(--color-selection);
-    box-shadow: inset 2px 0 var(--color-border-blue);
     color: var(--color-text-blue);
+    font-weight: 600;
 }
 
-#Filters .filterList span.link:hover :is(img, button),
-#Filters .filterList .selectedFilter > .link :is(img, button) {
+#Filters .filterList .link :is(img, button) {
+    filter: var(--color-icon-muted);
+}
+
+#Filters #errored_filter:not(:has([data-count="0"])) img {
     filter: none;
 }
 
@@ -504,7 +562,22 @@
 }
 
 #torrentsTableFixedHeaderDiv table {
-    background: var(--color-background-popup);
+    background: var(--color-canvas);
+}
+
+#torrentsTableFixedHeaderDiv th {
+    color: var(--color-text-muted);
+    font-size: 12px;
+    font-weight: 500;
+    padding-block: 7px;
+}
+
+#transferList .dynamicTable :is(th, td) {
+    padding-inline: 6px;
+}
+
+#transferList .dynamicTable .stateIcon {
+    font-weight: 500;
 }
 
 #torrentsTableDiv tbody tr:hover {
@@ -514,7 +587,6 @@
 
 #torrentsTableDiv tbody tr.selected {
     background: var(--color-selection);
-    box-shadow: inset 2px 0 var(--color-border-blue);
     color: var(--color-text-default);
 }
 
@@ -533,7 +605,9 @@
     flex-direction: column;
     gap: var(--space-3);
     inset-inline-start: 0;
-    padding: var(--space-6) var(--space-3);
+    justify-content: center;
+    min-height: calc(100% - 34px);
+    padding: var(--space-6);
     position: sticky;
     text-align: center;
 }
@@ -555,8 +629,9 @@
 
 .dashboardEmpty h2 {
     color: var(--color-text-default);
-    font-size: 18px;
-    line-height: 1.25;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
 }
 
 .dashboardEmpty .dashboardEmptyError h2 {
@@ -564,33 +639,159 @@
 }
 
 .dashboardEmpty button {
-    margin-top: var(--space-3);
+    margin-top: var(--space-2);
+}
+
+#desktop:has(#mochaToolbar:not(.invisible)) #dashboardEmptyAddLink {
+    display: none;
+}
+
+.dashboardEmpty p {
+    padding-bottom: 0;
 }
 
 #desktopFooterWrapper,
 #desktopFooter {
-    background: var(--color-background-primary);
-    height: 34px;
+    background: var(--color-canvas);
+    height: 36px;
 }
 
 #desktopFooter {
-    font-family: var(--font-ui);
+    align-items: center;
+    color: var(--color-text-muted);
+    display: flex;
+    font-size: 12px;
     font-variant-numeric: tabular-nums;
-    padding: 6px 10px;
+    gap: var(--space-2);
+    padding: 0 var(--space-4);
+    scrollbar-width: thin;
 }
 
-@media (width >= 1200px) {
-    #mochaToolbar:not(.invisible) {
-        grid-template-columns: minmax(0, 1fr) auto;
+#desktopFooter table {
+    flex: 1;
+}
+
+#desktopFooter tr {
+    align-items: center;
+    display: flex;
+    gap: var(--space-4);
+    white-space: nowrap;
+}
+
+#desktopFooter td.statusBarSeparator,
+#desktopFooter #error_div:empty {
+    display: none;
+}
+
+#desktopFooter td:has(#connectionStatus) {
+    margin-inline-start: auto;
+}
+
+#desktopFooter td.speedLabel {
+    color: var(--color-text-default);
+    font-family: var(--font-mono);
+    min-width: 0;
+}
+
+#desktopFooter td.speedLabel img {
+    filter: var(--color-icon-muted);
+}
+
+#propertiesPanel_header {
+    height: 34px;
+}
+
+#propertiesTabs li a {
+    background: transparent;
+    gap: 6px;
+    padding: 6px var(--space-2);
+}
+
+#propertiesTabs li.selected a {
+    color: var(--color-text-blue);
+    font-weight: 600;
+}
+
+#propertiesTabs li a:hover {
+    background: var(--color-surface-hover);
+}
+
+#propGeneral {
+    container-type: inline-size;
+    padding-inline: var(--space-3);
+}
+
+#propGeneral fieldset {
+    border: 0;
+    min-width: 0;
+    padding-block: var(--space-1);
+}
+
+#propGeneral .generalLabel {
+    color: var(--color-text-muted);
+    padding-inline-end: var(--space-2);
+    text-align: start;
+}
+
+@container (width < 720px) {
+    #propGeneral table,
+    #propGeneral tbody {
+        display: block;
     }
 
-    .dashboardActions {
-        max-width: 55vw;
+    #propGeneral tr {
+        display: grid;
+        grid-template-columns: minmax(0, 45%) minmax(0, 1fr);
     }
 
-    #torrentsFilterToolbar,
-    .dashboardMetrics {
-        grid-column: 1 / -1;
+    #propGeneral td,
+    #propGeneral .generalLabel {
+        overflow-wrap: anywhere;
+        padding-block: 2px;
+        white-space: normal;
+        width: auto;
+    }
+}
+
+@media (width <= 1120px) {
+    #dashboardSelectionActions button span {
+        display: none;
+    }
+
+    #dashboardSelectionActions button {
+        justify-content: center;
+        padding-inline: 6px;
+    }
+
+    #torrentsFilterToolbar {
+        flex-basis: 345px;
+    }
+
+    .dashboardSyncStatus[data-state="ready"] {
+        display: none;
+    }
+
+    body:has(#desktopFooterWrapper.invisible) .dashboardSyncStatus {
+        display: flex;
+    }
+}
+
+@media (width <= 920px) {
+    #mochaToolbar:has(#dashboardSelectionActions:not([hidden])) #dashboardAddSummary span {
+        clip-path: inset(50%);
+        height: 1px;
+        overflow: hidden;
+        position: absolute;
+        width: 1px;
+    }
+
+    #dashboardAddMenu:has(+ #dashboardSelectionActions:not([hidden])) > summary::after {
+        display: none;
+    }
+
+    #dashboardAddMenu:has(+ #dashboardSelectionActions:not([hidden])) > summary {
+        justify-content: center;
+        padding-inline: 0;
     }
 }
 
@@ -600,24 +801,36 @@
     }
 
     .dashboardHeader {
-        gap: var(--space-1) var(--space-2);
+        flex-wrap: wrap;
+        gap: 0;
+        padding-top: var(--space-1);
     }
 
-    .dashboardMetrics {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .dashboardBrand {
+        font: var(--font-ui-heading-compact);
+        margin-inline-end: auto;
     }
 
-    .dashboardMetric {
-        padding: 6px var(--space-2);
+    #mainWindowTabs {
+        flex-basis: 100%;
+        order: 1;
     }
 
-    .dashboardActions,
-    #torrentsFilterToolbar:not(.invisible) {
-        gap: 6px;
+    #mainWindowTabs .tab-menu {
+        gap: var(--space-2);
     }
 
-    #torrentsFilterInput {
-        flex: 1 1 9rem;
+    #mainWindowTabs .tab-menu button {
+        min-height: 44px;
+    }
+
+    .dashboardSyncStatus {
+        flex-basis: 100%;
+        order: 2;
+    }
+
+    #mochaToolbar:not(.invisible) {
+        padding-block: var(--space-2);
     }
 
     #dashboardCommands #desktopNavbar :is(.dashboardCommandGroup, ul li a, div.anchor),
@@ -625,12 +838,80 @@
         min-height: 44px;
     }
 
-    #mochaToolbar:not(.invisible) {
-        padding-block: 6px;
+    #torrentsFilterToolbar {
+        flex: 1 1 100%;
+    }
+
+    #mochaToolbar > .dashboardActions {
+        flex: 1 1 100%;
+    }
+
+    #torrentsFilterInput {
+        text-overflow: ellipsis;
+    }
+
+    #dashboardSelectionActions:not([hidden]) {
+        flex: 1;
+        flex-wrap: nowrap;
+        gap: 0;
+        margin: 0;
+    }
+
+    #dashboardSelectionActions button,
+    #dashboardAddMenu:has(+ #dashboardSelectionActions:not([hidden])) > summary {
+        min-width: min(44px, calc((100vw - 32px) / 8));
+    }
+
+    #queueingButtons:not(.invisible) {
+        flex-wrap: nowrap;
+        gap: 0;
+        padding: 0;
+    }
+
+    #propertiesTabs li a {
+        margin: 0;
+        padding-inline: 6px;
+    }
+
+    #propertiesTabs img {
+        display: none;
     }
 }
 
 @media (width <= 640px) {
+    #desktopFooter tr {
+        flex-wrap: wrap;
+        gap: var(--space-1) var(--space-3);
+        justify-content: center;
+    }
+
+    #desktopFooterWrapper,
+    #desktopFooter {
+        height: auto;
+    }
+
+    #desktopFooter {
+        font-size: 11px;
+        padding: 6px var(--space-2);
+    }
+
+    #desktopFooter td:has(#connectionStatus) {
+        margin-inline-start: 0;
+    }
+
+    #desktopFooter #externalIPs {
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+
+    #desktopFooter table {
+        min-width: 0;
+    }
+
+    #desktopFooter .speedLabel {
+        order: -1;
+    }
+
     /* Keep MochaUI's width accounting at zero; only its child drawer occupies space. */
     #filtersColumn {
         inset-block: 0;
@@ -644,8 +925,7 @@
 
     #filtersColumn > .panelWrapper {
         background: var(--color-background-primary);
-        border-inline-end: 1px solid var(--color-border-default);
-        box-shadow: 6px 0 18px #00000029;
+        border-inline-end: 1px solid var(--color-border-control);
         width: min(18rem, 80vw);
     }
 
@@ -673,20 +953,20 @@
     }
 }
 
-@media (width <= 440px) {
-    .dashboardSyncStatus {
-        font-size: 11px;
+@media (prefers-reduced-motion: no-preference) {
+    .dashboardActions button,
+    #dashboardAddMenu > summary,
+    #dashboardCommands > summary,
+    #dashboardFiltersButton,
+    .dashboardEmpty button {
+        transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
     }
 
-    .dashboardHeader #dashboardCommands {
-        margin-inline-start: auto;
-    }
-
-    .dashboardBrand {
-        font-size: 19px;
-    }
-
-    .dashboardMetric :is(dd, .dashboardMetricValue) {
-        font-size: 16px;
+    .dashboardActions button:not(:disabled):active,
+    #dashboardAddMenu > summary:active,
+    #dashboardCommands > summary:active,
+    #dashboardFiltersButton:active,
+    .dashboardEmpty button:not(:disabled):active {
+        transform: translateY(1px);
     }
 }

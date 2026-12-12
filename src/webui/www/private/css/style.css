@@ -1,42 +1,6 @@
-/* Adaptive color palette */
+@import url("theme-tokens.css");
 
-/* Default rules */
 :root {
-    --color-canvas: #f3f4f7;
-    --color-input: #ffffff;
-    --color-surface-hover: #eceef2;
-    --color-selection: #e7edf9;
-    --color-focus: #3c5fa6;
-    --color-border-control: #777780;
-    --color-accent-blue: #3c5fa6;
-    --color-accent-active: #243d73;
-    --color-text-blue: #31558e;
-    --color-text-orange: #995409;
-    --color-text-red: #b42335;
-    --color-text-green: #167043;
-    --color-text-white: #ffffff;
-    --color-text-disabled: #64646e;
-    --color-text-muted: #565663;
-    --color-text-default: #242429;
-    --color-background-primary: #ffffff;
-    --color-background-blue: #3c5fa6;
-    --color-background-popup: #ffffff;
-    --color-background-default: #f1f1f4;
-    --color-background-hover: #304f8f;
-    --color-border-blue: #3c5fa6;
-    --color-border-default: #dce0e7;
-    --color-icon-hover: brightness(0) invert(100%);
-    --color-icon-muted: brightness(0) invert(35%);
-    --radius-sm: 9px;
-    --radius-md: 13px;
-    --radius-lg: 17px;
-    --space-1: 4px;
-    --space-2: 8px;
-    --space-3: 12px;
-    --space-4: 16px;
-    --space-6: 24px;
-    --font-ui: Inter, Geist, system-ui, sans-serif;
-
     & #torrentTrackersTableDiv tr {
         --color-tracker-disabled: var(--color-text-disabled);
         --color-tracker-not-contacted: var(--color-text-orange);
@@ -45,37 +9,7 @@
         --color-tracker-not-working: var(--color-text-red);
     }
 
-    &:not(.dark) {
-        color-scheme: light;
-    }
-
     &.dark {
-        --color-canvas: #101114;
-        --color-input: #23252d;
-        --color-surface-hover: #282b34;
-        --color-selection: #263249;
-        --color-focus: #82adff;
-        --color-border-control: #747480;
-        --color-accent-blue: #4265ac;
-        --color-accent-active: #2c477e;
-        --color-text-blue: #8eb6ff;
-        --color-text-orange: #ffc274;
-        --color-text-red: #ff9a9f;
-        --color-text-green: #72df9a;
-        --color-text-default: #eceef3;
-        --color-text-disabled: #9c9ca6;
-        --color-text-muted: #a9aeb9;
-        --color-background-primary: #181a1f;
-        --color-background-blue: #4265ac;
-        --color-background-popup: #1e2026;
-        --color-background-default: #23252d;
-        --color-background-hover: #365797;
-        --color-border-blue: #82adff;
-        --color-border-default: #343742;
-        --color-icon-muted: brightness(0) invert(78%);
-
-        color-scheme: dark;
-
         #rssButtonBar img,
         #startSearchButton img,
         #manageSearchPlugins img {
@@ -288,7 +222,7 @@ pre {
     border: 1px solid var(--color-border-default);
     color: var(--color-text-green);
     display: block;
-    font-family: "Courier New", Courier, monospace;
+    font-family: var(--font-mono);
     font-size: 11px;
     margin: 0 0 10px;
     max-height: 250px;
@@ -362,9 +296,8 @@ a.propButton img {
 
 .contextMenu {
     background-color: var(--color-background-popup);
-    border: 1px solid var(--color-border-default);
+    border: 1px solid var(--color-border-control);
     border-radius: var(--radius-md);
-    box-shadow: 0 6px 18px #00000029;
     display: none;
     opacity: 0;
     padding: 4px;
@@ -538,36 +471,10 @@ a.propButton img {
     padding: 2px 2px 2px 25px;
 }
 
-#torrentsFilterRegexBox {
-    display: none;
-}
-
 #torrentsFilterRegexBox + label {
-    background-image: url("../images/regex.svg");
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: 1.5em;
     border: 1px solid var(--color-border-default);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
-    display: inline-block;
-    height: 26px;
-    margin-bottom: -9px;
-    width: 26px;
-}
-
-#torrentsFilterRegexBox:checked + label {
-    background-color: var(--color-background-default);
-    background-image: url("../images/regex.svg");
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: 1.5em;
-    border: 1px solid var(--color-accent-blue);
-    border-radius: 4px;
-    display: inline-block;
-    height: 26px;
-    margin-bottom: -9px;
-    width: 26px;
 }
 
 #torrentsFilterSelect {
@@ -850,7 +757,7 @@ td.statusBarSeparator {
 #statisticsContent {
     & table {
         background-color: var(--color-background-default);
-        border-radius: 6px;
+        border-radius: var(--radius-md);
         margin-bottom: 6px;
         padding: 6px 10px;
 
@@ -1025,16 +932,16 @@ progress-bar {
 
 .dashboardDialogFooter button[type="submit"],
 #dashboardSavePreferences:not(:disabled) {
-    background-color: var(--color-accent-blue);
+    background-color: var(--color-action);
     border-color: transparent;
-    color: var(--color-text-white);
+    color: var(--color-action-text);
     font-weight: 650;
     padding-inline: var(--space-4);
 }
 
 .dashboardDialogFooter button[type="submit"]:not(:disabled):hover,
 #dashboardSavePreferences:not(:disabled):hover {
-    background-color: var(--color-background-hover);
+    background-color: var(--color-action-hover);
 }
 
 #downloadForm .dashboardDialogBody {
@@ -1101,5 +1008,54 @@ progress-bar {
 @media (width <= 760px) {
     .dashboardDialogFooter button {
         min-height: 44px;
+    }
+}
+
+/* Keep the saved-folder choice and advanced settings in the same control system. */
+#savedLocationSelect,
+.torrentAdvanced > summary {
+    min-height: 40px;
+}
+
+#savedLocationSelect {
+    padding: var(--space-2);
+}
+
+.torrentAdvanced > summary {
+    align-content: center;
+    border-radius: var(--radius-sm);
+    transition: background-color 140ms ease;
+}
+
+.torrentAdvanced > summary:hover {
+    background-color: var(--color-surface-hover);
+}
+
+.torrentAdvanced > summary:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+@media (width <= 760px) {
+    #savedLocationSelect,
+    .torrentAdvanced > summary {
+        min-height: 44px;
+    }
+
+    #uploadForm .settings > table > tbody > tr > td {
+        display: block;
+        max-width: 100%;
+        white-space: normal;
+        width: 100%;
+    }
+
+    #uploadForm .settings > table > tbody > tr > td:first-child {
+        padding-block-start: var(--space-2);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .torrentAdvanced > summary {
+        transition: none;
     }
 }

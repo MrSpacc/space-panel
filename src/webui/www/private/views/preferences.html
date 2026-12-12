@@ -1,31 +1,23 @@
-<div id="BehaviorTab" class="PrefTab">
+<div id="BehaviorTab" class="PrefTab" tabindex="0">
     <fieldset class="settings">
         <legend>QBT_TR_HTML(Localization)QBT_TR[CONTEXT=OptionsDialog]</legend>
-        <table>
-            <tbody>
-                <tr>
-                    <td><label for="locale_select">QBT_TR_HTML(User interface language:)QBT_TR[CONTEXT=OptionsDialog]</label></td>
-                    <td>
-                        <select id="locale_select">
-                            ${LANGUAGE_OPTIONS}
-                        </select>
-                    </td>
-                </tr>
-                <tr>
-                    <td><label for="dateFormatSelect">QBT_TR_HTML(Date format:)QBT_TR[CONTEXT=OptionsDialog]</label></td>
-                    <td>
-                        <select id="dateFormatSelect">
-                            <option value="default" selected>QBT_TR_HTML(Browser default)QBT_TR[CONTEXT=OptionsDialog]</option>
-                        </select>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="preferenceSelectRow">
+            <label for="locale_select">QBT_TR_HTML(User interface language:)QBT_TR[CONTEXT=OptionsDialog]</label>
+            <select id="locale_select">
+                ${LANGUAGE_OPTIONS}
+            </select>
+        </div>
+        <div class="preferenceSelectRow">
+            <label for="dateFormatSelect">QBT_TR_HTML(Date format:)QBT_TR[CONTEXT=OptionsDialog]</label>
+            <select id="dateFormatSelect">
+                <option value="default" selected>QBT_TR_HTML(Browser default)QBT_TR[CONTEXT=OptionsDialog]</option>
+            </select>
+        </div>
     </fieldset>
 
     <fieldset class="settings">
         <legend>QBT_TR_HTML(Interface)QBT_TR[CONTEXT=OptionsDialog]</legend>
-        <div class="formRow" style="margin-bottom: 3px;">
+        <div class="preferenceSelectRow">
             <label for="colorSchemeSelect">QBT_TR_HTML(Color scheme:)QBT_TR[CONTEXT=OptionsDialog]</label>
             <select id="colorSchemeSelect">
                 <option value="0">QBT_TR_HTML(Auto)QBT_TR[CONTEXT=OptionsDialog]</option>
@@ -33,7 +25,7 @@
                 <option value="2">QBT_TR_HTML(Dark)QBT_TR[CONTEXT=OptionsDialog]</option>
             </select>
         </div>
-        <div class="formRow">
+        <div class="preferenceSelectRow">
             <label for="displayDensitySelect">QBT_TR_HTML(Display density:)QBT_TR[CONTEXT=OptionsDialog]</label>
             <select id="displayDensitySelect">
                 <option value="default">QBT_TR_HTML(Default)QBT_TR[CONTEXT=OptionsDialog]</option>
@@ -164,7 +156,7 @@
     </fieldset>
 </div>
 
-<div id="DownloadsTab" class="PrefTab invisible">
+<div id="DownloadsTab" class="PrefTab invisible" tabindex="0">
     <fieldset class="settings">
         <legend>QBT_TR_HTML(When adding a torrent)QBT_TR[CONTEXT=OptionsDialog]</legend>
         <div class="formRow">
@@ -506,7 +498,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
     </fieldset>
 </div>
 
-<div id="ConnectionTab" class="PrefTab invisible">
+<div id="ConnectionTab" class="PrefTab invisible" tabindex="0">
     <div class="formRow">
         <label for="enable_protocol_combobox">QBT_TR_HTML(Peer connection protocol:)QBT_TR[CONTEXT=OptionsDialog]</label>
         <select id="enable_protocol_combobox">
@@ -706,7 +698,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
     </fieldset>
 </div>
 
-<div id="SpeedTab" class="PrefTab invisible">
+<div id="SpeedTab" class="PrefTab invisible" tabindex="0">
     <fieldset class="settings">
         <legend>QBT_TR_HTML(Global Rate Limits)QBT_TR[CONTEXT=OptionsDialog]</legend>
         <table>
@@ -798,7 +790,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
     </fieldset>
 </div>
 
-<div id="BittorrentTab" class="PrefTab invisible">
+<div id="BittorrentTab" class="PrefTab invisible" tabindex="0">
     <fieldset class="settings">
         <legend>QBT_TR_HTML(Privacy)QBT_TR[CONTEXT=OptionsDialog]</legend>
         <div class="formRow">
@@ -981,7 +973,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
     </fieldset>
 </div>
 
-<div id="RSSTab" class="PrefTab invisible">
+<div id="RSSTab" class="PrefTab invisible" tabindex="0">
     <fieldset class="settings">
         <legend>QBT_TR_HTML(RSS Reader)QBT_TR[CONTEXT=OptionsDialog]</legend>
         <div class="formRow">
@@ -1039,7 +1031,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
     </fieldset>
 </div>
 
-<div id="WebUITab" class="PrefTab invisible">
+<div id="WebUITab" class="PrefTab invisible" tabindex="0">
     <fieldset class="settings">
         <legend>QBT_TR_HTML(Web User Interface (Remote control))QBT_TR[CONTEXT=OptionsDialog]</legend>
         <table>
@@ -1298,7 +1290,7 @@ Use ';' to split multiple entries. Can use wildcard '*'.)QBT_TR[CONTEXT=OptionsD
     </fieldset>
 </div>
 
-<div id="AdvancedTab" class="PrefTab invisible">
+<div id="AdvancedTab" class="PrefTab invisible" tabindex="0">
     <fieldset class="settings">
         <legend>QBT_TR_HTML(qBittorrent Section)QBT_TR[CONTEXT=OptionsDialog]&nbsp;(<a href="https://github.com/qbittorrent/qBittorrent/wiki/Explanation-of-Options-in-qBittorrent#Advanced" target="_blank">QBT_TR_HTML(Open documentation)QBT_TR[CONTEXT=HttpServer]</a>)</legend>
         <table>

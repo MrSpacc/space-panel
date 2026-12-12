@@ -451,6 +451,10 @@
         <file>private/views/torrentcreator.html</file>
         <file>private/views/transferlist.html</file>
         <file>public/css/login.css</file>
+        <file>public/css/theme-tokens.css</file>
+        <file>public/fonts/MonaSans.woff2</file>
+        <file>public/fonts/MonaSansMono.woff2</file>
+        <file>public/fonts/MonaSans-OFL.txt</file>
         <file>public/css/noscript.css</file>
         <file>public/images/qbittorrent-tray.svg</file>
         <file>public/images/qbittorrent32.png</file>
