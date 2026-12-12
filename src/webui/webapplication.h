@@ -30,6 +30,7 @@
 #pragma once
 
 #include <chrono>
+#include <memory>
 #include <utility>
 
 #include <QDateTime>
@@ -65,6 +66,8 @@ class QNetworkCookie;
 class APIController;
 class AuthController;
 class ClientDataStorage;
+class Monitoring;
+class PanelSettings;
 class SearchJobManager;
 class WebSession;
 
@@ -73,6 +76,16 @@ enum class WebSessionType : qint8;
 namespace BitTorrent
 {
     class TorrentCreationManager;
+}
+
+namespace Security
+{
+    class Guard;
+}
+
+namespace Sites
+{
+    class Manager;
 }
 
 class WebApplication final : public ApplicationComponent<QObject>
@@ -100,7 +113,7 @@ private:
     void sessionStartImpl(const QString &sessionId, WebSessionType sessionType);
     void sessionEnd() override;
 
-    void processAPIRequest(const QString &endpoint, const Http::HeaderMap &commonHeaders, Http::ResponseWriter &responseWriter);
+    int processAPIRequest(const QString &endpoint, const Http::HeaderMap &commonHeaders, Http::ResponseWriter &responseWriter);
     void configure();
 
     void declarePublicAPI(const QString &apiPath);
@@ -187,6 +200,14 @@ private:
         {{u"search"_s, u"stop"_s}, Http::HEADER_REQUEST_METHOD_POST},
         {{u"search"_s, u"uninstallPlugin"_s}, Http::HEADER_REQUEST_METHOD_POST},
         {{u"search"_s, u"updatePlugins"_s}, Http::HEADER_REQUEST_METHOD_POST},
+        {{u"security"_s, u"block"_s}, Http::HEADER_REQUEST_METHOD_POST},
+        {{u"security"_s, u"unblock"_s}, Http::HEADER_REQUEST_METHOD_POST},
+        {{u"panel"_s, u"configure"_s}, Http::HEADER_REQUEST_METHOD_POST},
+        {{u"sites"_s, u"certificate"_s}, Http::HEADER_REQUEST_METHOD_POST},
+        {{u"sites"_s, u"remove"_s}, Http::HEADER_REQUEST_METHOD_POST},
+        {{u"sites"_s, u"save"_s}, Http::HEADER_REQUEST_METHOD_POST},
+        {{u"sites"_s, u"start"_s}, Http::HEADER_REQUEST_METHOD_POST},
+        {{u"sites"_s, u"stop"_s}, Http::HEADER_REQUEST_METHOD_POST},
         {{u"torrentcreator"_s, u"addTask"_s}, Http::HEADER_REQUEST_METHOD_POST},
         {{u"torrentcreator"_s, u"deleteTask"_s}, Http::HEADER_REQUEST_METHOD_POST},
         {{u"torrents"_s, u"add"_s}, Http::HEADER_REQUEST_METHOD_POST},
@@ -289,6 +310,10 @@ private:
     BitTorrent::TorrentCreationManager *m_torrentCreationManager = nullptr;
     SearchJobManager *m_searchJobManager = nullptr;
     ClientDataStorage *m_clientDataStorage = nullptr;
+    Monitoring *m_monitoring = nullptr;
+    Security::Guard *m_security = nullptr;
+    std::unique_ptr<PanelSettings> m_panelSettings;
+    Sites::Manager *m_sites = nullptr;
 
     struct FailedLogin
     {

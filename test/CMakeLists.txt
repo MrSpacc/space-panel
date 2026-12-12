@@ -33,7 +33,10 @@ set(testFiles
 )
 
 set(webUITestFiles
+    testwebuimonitoring.cpp
+    testwebuipanel.cpp
     testwebuirequestorigin.cpp
+    testwebuisecurity.cpp
     testwebuitranslationutils.cpp
 )
 

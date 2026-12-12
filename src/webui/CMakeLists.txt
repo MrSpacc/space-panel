@@ -1,3 +1,5 @@
+find_package(Qt6 REQUIRED COMPONENTS Concurrent)
+
 add_library(qbt_webui STATIC
     # headers
     api/apicontroller.h
@@ -8,16 +10,25 @@ add_library(qbt_webui STATIC
     api/clientdatacontroller.h
     api/isessionmanager.h
     api/logcontroller.h
+    api/monitoringcontroller.h
+    api/panelcontroller.h
     api/rsscontroller.h
     api/searchcontroller.h
+    api/securitycontroller.h
     api/synccontroller.h
     api/torrentcreatorcontroller.h
     api/torrentscontroller.h
     api/transfercontroller.h
     api/serialize/serialize_torrent.h
     clientdatastorage.h
+    monitoring.h
+    panelsettings.h
     requestorigin.h
     searchjobmanager.h
+    securityguard.h
+    securitylog.h
+    siteconfig.h
+    sitemanager.h
     translationutils.h
     webapplication.h
     websession.h
@@ -30,16 +41,25 @@ add_library(qbt_webui STATIC
     api/authcontroller.cpp
     api/clientdatacontroller.cpp
     api/logcontroller.cpp
+    api/monitoringcontroller.cpp
+    api/panelcontroller.cpp
     api/rsscontroller.cpp
     api/searchcontroller.cpp
+    api/securitycontroller.cpp
     api/synccontroller.cpp
     api/torrentcreatorcontroller.cpp
     api/torrentscontroller.cpp
     api/transfercontroller.cpp
     api/serialize/serialize_torrent.cpp
     clientdatastorage.cpp
+    monitoring.cpp
+    panelsettings.cpp
     requestorigin.cpp
     searchjobmanager.cpp
+    securityguard.cpp
+    securitylog.cpp
+    siteconfig.cpp
+    sitemanager.cpp
     translationutils.cpp
     webapplication.cpp
     websession.cpp
@@ -48,4 +68,9 @@ add_library(qbt_webui STATIC
 
 target_sources(qbt_webui INTERFACE www/webui.qrc)
 
-target_link_libraries(qbt_webui PRIVATE qbt_base)
+target_link_libraries(qbt_webui PRIVATE qbt_base Qt::Concurrent)
+
+if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_executable(qbt-guard-nft EXCLUDE_FROM_ALL guardnft.cpp)
+    target_compile_features(qbt-guard-nft PRIVATE cxx_std_20)
+endif()

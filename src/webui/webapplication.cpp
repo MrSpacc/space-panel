@@ -50,6 +50,7 @@
 #include "base/http/responsewriter.h"
 #include "base/logger.h"
 #include "base/preferences.h"
+#include "base/profile.h"
 #include "base/types.h"
 #include "base/utils/apikey.h"
 #include "base/utils/fs.h"
@@ -63,15 +64,22 @@
 #include "api/authcontroller.h"
 #include "api/clientdatacontroller.h"
 #include "api/logcontroller.h"
+#include "api/monitoringcontroller.h"
+#include "api/panelcontroller.h"
 #include "api/rsscontroller.h"
 #include "api/searchcontroller.h"
+#include "api/securitycontroller.h"
 #include "api/synccontroller.h"
 #include "api/torrentcreatorcontroller.h"
 #include "api/torrentscontroller.h"
 #include "api/transfercontroller.h"
 #include "clientdatastorage.h"
+#include "monitoring.h"
+#include "panelsettings.h"
 #include "requestorigin.h"
 #include "searchjobmanager.h"
+#include "securityguard.h"
+#include "sitemanager.h"
 #include "translationutils.h"
 #include "websession.h"
 
@@ -189,7 +197,13 @@ WebApplication::WebApplication(IApplication *app, QObject *parent)
     , m_torrentCreationManager {new BitTorrent::TorrentCreationManager(app, this)}
     , m_searchJobManager {new SearchJobManager(this)}
     , m_clientDataStorage {new ClientDataStorage(this)}
+    , m_monitoring {new Monitoring(this)}
+    , m_security {new Security::Guard((specialFolderLocation(SpecialFolder::Data) / Path(u"security-v1.json"_s)).data(), this)}
 {
+    const Path data = specialFolderLocation(SpecialFolder::Data);
+    m_panelSettings = std::make_unique<PanelSettings>((data / Path(u"panel.json"_s)).data(), m_monitoring, m_security);
+    m_sites = new Sites::Manager((data / Path(u"sites"_s)).data(), Preferences::instance()->getWebUIPort(), this);
+
     declarePublicAPI(u"auth/login"_s);
 
     configure();
@@ -329,7 +343,7 @@ void WebApplication::setPasswordHash(const QByteArray &passwordHash)
     m_passwordHash = passwordHash;
 }
 
-void WebApplication::processAPIRequest(const QString &endpoint, const Http::HeaderMap &commonHeaders, Http::ResponseWriter &responseWriter)
+int WebApplication::processAPIRequest(const QString &endpoint, const Http::HeaderMap &commonHeaders, Http::ResponseWriter &responseWriter)
 {
     const auto [scope, action] = parseAPIEndpoint(endpoint);
     if (scope.isEmpty())
@@ -390,7 +404,7 @@ void WebApplication::processAPIRequest(const QString &endpoint, const Http::Head
         {
             const auto result = std::get<StreamFileAPIResult>(apiResult);
             responseWriter.streamFile(result.filePath, commonHeaders);
-            return;
+            return 200;
         }
 
         Http::Response response {.headers = commonHeaders};
@@ -445,6 +459,7 @@ void WebApplication::processAPIRequest(const QString &endpoint, const Http::Head
         }
 
         responseWriter.setResponse(response);
+        return response.status.code;
     }
     catch (const APIError &error)
     {
@@ -617,6 +632,8 @@ void WebApplication::configure()
         }
     }
 
+    m_security->setProxies(m_isReverseProxySupportEnabled ? m_trustedReverseProxyList : QList<Utils::Net::Subnet>());
+
     if (const QString apiKey = pref->getWebUIApiKey(); apiKey.isEmpty() || Utils::APIKey::isValid(apiKey))
         m_apiKey = apiKey;
 }
@@ -706,6 +723,13 @@ void WebApplication::processRequest(const Http::Request &request, const Http::En
     const bool isUsingApiKey = !apiKeyHeader.isEmpty() || (authScheme.compare(BEARER_AUTH, Qt::CaseInsensitive) == 0);
 
     Http::HeaderMap commonHeaders = m_prebuiltHeaders;
+    m_clientAddress = resolveClientAddress();
+    if (m_security->blocked(m_clientAddress))
+    {
+        responseWriter.setResponse({.status = {.code = 403}, .headers = commonHeaders});
+        return;
+    }
+    int status = 200;
 
     try
     {
@@ -719,8 +743,6 @@ void WebApplication::processRequest(const Http::Request &request, const Http::En
             throw UnauthorizedHTTPError();
         }
 
-        // reverse proxy resolve client address
-        m_clientAddress = resolveClientAddress();
         if (m_isReverseProxySupportEnabled)
         {
             const bool isUntrustedReverseProxy = !m_request.headers.value(Http::HEADER_X_FORWARDED_FOR).isEmpty()
@@ -752,7 +774,7 @@ void WebApplication::processRequest(const Http::Request &request, const Http::En
             if (isUsingApiKey && (endpoint.startsWith(u"auth/")))
                 throw ForbiddenHTTPError();
 
-            processAPIRequest(endpoint, commonHeaders, responseWriter);
+            status = processAPIRequest(endpoint, commonHeaders, responseWriter);
         }
         else
         {
@@ -765,10 +787,18 @@ void WebApplication::processRequest(const Http::Request &request, const Http::En
     catch (const HTTPError &error)
     {
         const Http::ResponseStatus &errorStatus = error.status();
+        status = errorStatus.code;
         Http::Response response {.status = errorStatus, .headers = commonHeaders};
         response.headers.insert(Http::HEADER_CONTENT_TYPE, Http::CONTENT_TYPE_TXT);
         response.content = (!error.message().isEmpty() ? error.message() : errorStatus.text).toUtf8();
         responseWriter.setResponse(response);
+    }
+
+    // A normal page load also fetches many static assets.
+    if ((status >= 400) || (m_request.path == u"/") || (m_request.path == INDEX_HTML) || m_request.path.startsWith(API_PATH))
+    {
+        m_security->record({u"webui"_s, m_clientAddress, m_request.method, m_request.path, status, 0,
+            QDateTime::currentSecsSinceEpoch(), (status == 401) && (isUsingApiKey || (authScheme.compare(BASIC_AUTH, Qt::CaseInsensitive) == 0))});
     }
 }
 
@@ -973,6 +1003,18 @@ void WebApplication::sessionStartImpl(const QString &sessionId, const WebSession
 
     m_currentSession->registerAPIController(u"app"_s, [app = app(), parent = m_currentSession] { return new AppController(app, parent); });
     m_currentSession->registerAPIController(u"log"_s, [app = app(), parent = m_currentSession] { return new LogController(app, parent); });
+    m_currentSession->registerAPIController(u"monitoring"_s, [monitoring = m_monitoring, app = app(), parent = m_currentSession]
+    {
+        return new MonitoringController(monitoring, app, parent);
+    });
+    m_currentSession->registerAPIController(u"panel"_s, [this, parent = m_currentSession]
+    {
+        return new PanelController(m_panelSettings.get(), app(), parent);
+    });
+    m_currentSession->registerAPIController(u"sites"_s, [this, parent = m_currentSession]
+    {
+        return new SitesController(m_sites, app(), parent);
+    });
     m_currentSession->registerAPIController(u"rss"_s, [app = app(), parent = m_currentSession] { return new RSSController(app, parent); });
     m_currentSession->registerAPIController(u"torrents"_s, [app = app(), parent = m_currentSession] { return new TorrentsController(app, parent); });
     m_currentSession->registerAPIController(u"transfer"_s, [app = app(), parent = m_currentSession] { return new TransferController(app, parent); });
@@ -990,6 +1032,10 @@ void WebApplication::sessionStartImpl(const QString &sessionId, const WebSession
             , [app = app(), parent = m_currentSession, searchJobManager = m_searchJobManager]
     {
         return new SearchController(searchJobManager, app, parent);
+    });
+    m_currentSession->registerAPIController(u"security"_s, [this, parent = m_currentSession]
+    {
+        return new SecurityController(m_security, m_clientAddress, app(), parent);
     });
     m_currentSession->registerAPIController(u"sync"_s
             , [app = app(), parent = m_currentSession, btSession = BitTorrent::Session::instance()]

@@ -1,0 +1,18 @@
+table inet qbt_guard {
+    set banned4 {
+        type ipv4_addr
+        flags timeout
+        size 1024
+    }
+    set banned6 {
+        type ipv6_addr
+        flags timeout
+        size 1024
+    }
+    chain input {
+        type filter hook input priority -10; policy accept;
+        iifname "lo" return
+        ip saddr @banned4 drop
+        ip6 saddr @banned6 drop
+    }
+}
