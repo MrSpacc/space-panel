@@ -1,0 +1,338 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+
+.panelPage {
+    background: var(--color-canvas);
+    height: 100%;
+    overflow: auto;
+    padding: clamp(12px, 2vw, 30px);
+}
+
+.panelPage > *,
+.panelDialog {
+    margin-inline: auto;
+    max-width: 1280px;
+}
+
+.panelPage header,
+.panelDialog header,
+.panelDialog footer,
+.siteList footer,
+.panelDialog nav,
+.sitePrograms {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.panelPage header,
+.panelDialog header {
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.panelPage h2,
+.panelDialog h2,
+.panelPage h3 {
+    color: var(--color-text-default);
+    font: var(--font-ui-heading);
+    margin: 0;
+    overflow-wrap: anywhere;
+    padding: 0;
+}
+
+.panelPage h3 {
+    font: var(--font-ui-heading-compact);
+}
+
+.panelPage :is(header span, p),
+.panelDialog p,
+.sitePrograms {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    padding: 0;
+}
+
+:is(.panelPage, .panelDialog) p:not(:empty) {
+    margin-block: 10px;
+}
+
+:is(.panelPage, .panelDialog) :is(.panelError, .danger) {
+    color: var(--color-text-red);
+}
+
+.overview,
+.siteList {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.siteList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.siteList > p,
+.overview section:first-child {
+    grid-column: 1 / -1;
+}
+
+.overview section,
+.siteList section {
+    background: var(--color-background-primary);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    padding: clamp(14px, 1.6vw, 24px);
+}
+
+.overview h3 button {
+    background: transparent;
+    border: 0;
+    color: var(--color-text-default);
+    display: flex;
+    font: inherit;
+    justify-content: space-between;
+    margin: 0 0 12px;
+    padding: 0;
+    width: 100%;
+}
+
+.overview h3 button::after {
+    color: var(--color-text-blue);
+    content: "→" / "";
+}
+
+.overview h3 button:hover {
+    color: var(--color-text-blue);
+}
+
+.overviewStat {
+    align-items: baseline;
+    border-top: 1px solid var(--color-border-default);
+    color: var(--color-text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: space-between;
+    overflow-wrap: anywhere;
+    padding-block: 12px;
+}
+
+.overviewStat strong {
+    color: var(--color-text-default);
+    font: 550 14px/1.5 var(--font-mono);
+}
+
+.overview section:first-child > div {
+    display: grid;
+    gap: 6%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.overview section:first-child .overviewStat {
+    border: 0;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    justify-content: stretch;
+    padding-bottom: 4px;
+}
+
+.overview section:first-child strong {
+    font-size: clamp(16px, 1.5vw, 22px);
+}
+
+.overview progress {
+    accent-color: var(--color-action);
+    height: 9px;
+    margin-top: 8px;
+    width: 100%;
+}
+
+.siteRunning {
+    color: var(--color-text-green);
+}
+
+.sitePrograms span + span {
+    border-inline-start: 1px solid var(--color-border-control);
+    padding-inline-start: 10px;
+}
+
+.siteList footer {
+    margin-top: 18px;
+}
+
+:is(#sitesPanel, .panelDialog) button {
+    background: var(--color-background-primary);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-default);
+    font: var(--font-ui-control);
+    min-height: 36px;
+    padding: 6px 12px;
+}
+
+:is(#sitesPanel, .panelDialog) button:not(:disabled):hover {
+    background: var(--color-surface-hover);
+}
+
+:is(#sitesPanel, .panelDialog) button.primary {
+    background: var(--color-action);
+    border-color: transparent;
+    color: var(--color-action-text);
+}
+
+:is(#sitesPanel, .panelDialog) button.primary:not(:disabled):hover {
+    background: var(--color-action-hover);
+}
+
+#sitesPanel button.danger {
+    color: var(--color-text-red);
+}
+
+:is(#sitesPanel, .panelDialog) button:disabled {
+    cursor: default;
+    opacity: 0.55;
+}
+
+.panelDialog {
+    background: var(--color-background-popup);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-overlay);
+    color: var(--color-text-default);
+    margin: auto;
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: clamp(14px, 2vw, 24px);
+    width: min(520px, calc(100% - 24px));
+}
+
+.panelDialog::backdrop {
+    background: #10192360;
+}
+
+.panelDialog label {
+    align-items: center;
+    display: grid;
+    gap: 8px 18px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    margin-block: 14px;
+}
+
+.panelDialog :is(input:not([type="checkbox"]), select, textarea) {
+    background: var(--color-input);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-default);
+    min-height: 36px;
+    min-width: 0;
+    padding: 6px 8px;
+    width: 100%;
+}
+
+.panelDialog :is(input:read-only, select:disabled) {
+    color: var(--color-text-muted);
+}
+
+.panelDialog input[type="checkbox"] {
+    height: 18px;
+    width: 18px;
+}
+
+.panelDialog footer {
+    border-top: 1px solid var(--color-border-default);
+    justify-content: flex-end;
+    margin-top: 18px;
+    padding-top: 14px;
+}
+
+#panelSettings {
+    width: min(690px, calc(100% - 24px));
+}
+
+#panelSettings nav {
+    border-bottom: 1px solid var(--color-border-default);
+    gap: 4px;
+    padding-bottom: 10px;
+}
+
+#panelSettings nav button {
+    background: transparent;
+    border-color: transparent;
+    flex: auto;
+}
+
+#panelSettings nav button[aria-pressed="true"] {
+    background: var(--color-selection);
+    color: var(--color-text-blue);
+}
+
+#panelSettings footer {
+    justify-content: space-between;
+}
+
+@media (width <= 900px) {
+    .overview,
+    .siteList {
+        grid-template-columns: 1fr;
+    }
+
+    .overview section:first-child > div {
+        gap: 8px;
+        grid-template-columns: 1fr;
+    }
+
+    .overview section:first-child .overviewStat {
+        display: flex;
+    }
+
+    .overview progress {
+        margin-top: 0;
+    }
+}
+
+@media (width <= 600px) {
+    .panelDialog label:not(:has(input[type="checkbox"])) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .panelDialog label:has(input[type="checkbox"]) {
+        grid-template-columns: 1fr auto;
+    }
+
+    :is(#sitesPanel, .panelDialog) button {
+        min-height: 42px;
+    }
+}
+
+@media (width <= 460px) {
+    #mainWindowTabs .tab-menu {
+        flex-wrap: wrap;
+        gap: 0 4px;
+        justify-content: space-between;
+    }
+
+    #mainWindowTabs .tab-menu button {
+        font-family: "Mona Sans", system-ui, sans-serif;
+        font-size: clamp(11px, 3.35vw, 13px);
+        padding-inline: 1px;
+    }
+
+    .panelDialog footer {
+        background: var(--color-background-popup);
+        bottom: -14px;
+        padding-bottom: 8px;
+        position: sticky;
+    }
+
+    .overview section:first-child .overviewStat {
+        justify-content: space-between;
+    }
+
+    #panelSettings nav button {
+        padding-inline: 6px;
+    }
+}

@@ -101,6 +101,11 @@ body:has(#desktopFooterWrapper.invisible) .dashboardMetrics:not(.invisible) {
     padding: 0;
 }
 
+body:has(#transfersTabButton[aria-selected="false"]) :is(#mochaToolbar, #torrentCreatorButton, #desktopFooterWrapper, #dashboardCommands, #dashboardSyncStatus),
+#desktopHeader:has(#transfersTabButton[aria-selected="true"]) #logoutButton {
+    display: none;
+}
+
 #mochaToolbar:not(.invisible) {
     align-items: center;
     display: flex;
@@ -257,12 +262,6 @@ body:has(#desktopFooterWrapper.invisible) .dashboardMetrics:not(.invisible) {
     border-color: var(--color-text-blue);
     color: var(--color-text-default);
     font-weight: 600;
-}
-
-#dashboardTabNotice:not(:empty) {
-    color: var(--color-text-muted);
-    font-size: 13px;
-    padding: var(--space-1);
 }
 
 #mainWindowTabs .tab-menu button:focus-visible,

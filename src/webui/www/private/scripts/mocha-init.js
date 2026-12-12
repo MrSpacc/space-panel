@@ -159,6 +159,27 @@ let copyContentPathFN = () => {};
 let setQueuePositionFN = () => {};
 let exportTorrentFN = () => {};
 
+const openRssDownloader = () => {
+    const id = "rssdownloaderpage";
+    new MochaUI.Window({
+        id: id,
+        icon: "images/qbittorrent-tray.svg",
+        title: "QBT_TR_JS(Rss Downloader)QBT_TR[CONTEXT=AutomatedRssDownloader]",
+        loadMethod: "xhr",
+        contentURL: "views/rssDownloader.html?v=${CACHEID}",
+        maximizable: false,
+        width: loadWindowWidth(id, 800, false),
+        height: loadWindowHeight(id, 650, false),
+        onResize: window.qBittorrent.Misc.createDebounceHandler(500, (e) => {
+            saveWindowSize(id);
+        }),
+        resizeLimit: {
+            x: [800, 2500],
+            y: [500, 2000]
+        }
+    });
+};
+
 const initializeWindows = () => {
     const localPreferences = new window.qBittorrent.LocalPreferences.LocalPreferences();
 

@@ -17,6 +17,13 @@ window.qBittorrent.Dashboard = (() => {
         }
     };
 
+    const restoreTab = (tabList, savedTab) => {
+        // Older profiles may refer to a section that is no longer available.
+        const tabs = getTabs(tabList);
+        const tab = tabs.find(button => button.dataset.view === savedTab) ?? tabs[0];
+        tab.click();
+    };
+
     const initializeTabs = (tabList, activateTab) => {
         tabList.addEventListener("click", (event) => {
             const tab = event.target.closest("button[role=tab]");
@@ -55,5 +62,5 @@ window.qBittorrent.Dashboard = (() => {
         });
     };
 
-    return Object.freeze({ initializeTabs, selectTab });
+    return Object.freeze({ initializeTabs, restoreTab, selectTab });
 })();

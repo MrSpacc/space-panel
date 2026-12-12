@@ -20,6 +20,9 @@
     <link rel="stylesheet" type="text/css" href="css/Window.css?v=${CACHEID}">
     <link rel="stylesheet" type="text/css" href="css/Tabs.css?v=${CACHEID}">
     <link rel="stylesheet" type="text/css" href="css/dashboard.css?v=${CACHEID}">
+    <link rel="stylesheet" type="text/css" href="css/monitoring.css?v=${CACHEID}">
+    <link rel="stylesheet" type="text/css" href="css/security.css?v=${CACHEID}">
+    <link rel="stylesheet" type="text/css" href="css/panel.css?v=${CACHEID}">
     <noscript>
         <link rel="stylesheet" type="text/css" href="css/noscript.css?v=${CACHEID}">
     </noscript>
@@ -44,6 +47,11 @@
     <script defer src="scripts/torrent-content.js?v=${CACHEID}"></script>
     <script defer src="scripts/saved-locations.js?v=${CACHEID}"></script>
     <script defer src="scripts/dashboard.js?v=${CACHEID}"></script>
+    <script defer src="scripts/monitoring.js?v=${CACHEID}"></script>
+    <script defer src="scripts/security.js?v=${CACHEID}"></script>
+    <script defer src="scripts/panel.js?v=${CACHEID}"></script>
+    <script defer src="scripts/sites.js?v=${CACHEID}"></script>
+    <script defer src="scripts/panel-settings.js?v=${CACHEID}"></script>
     <script defer src="scripts/client.js?locale=${LANG}&v=${CACHEID}"></script>
     <script defer src="scripts/contextmenu.js?locale=${LANG}&v=${CACHEID}"></script>
     <script defer src="scripts/pathAutofill.js?v=${CACHEID}"></script>
@@ -59,26 +67,29 @@
             <div class="dashboardHeader">
                 <h1 class="dashboardBrand"><img src="images/qbittorrent-tray.svg" alt="" width="32" height="32">qBittorrent</h1>
                 <div id="mainWindowTabs" class="toolbarTabs">
-                    <menu id="mainWindowTabsList" class="tab-menu" role="tablist" aria-label="QBT_TR_HTML(Transfers)QBT_TR[CONTEXT=MainWindow]">
-                        <li id="transfersTabLink" role="presentation" class="selected">
-                            <button type="button" id="transfersTabButton" role="tab" aria-controls="mainColumn" aria-selected="true" tabindex="0"><img alt="" src="images/filter-all.svg" width="16" height="16">QBT_TR_HTML(Transfers)QBT_TR[CONTEXT=MainWindow]</button>
+                    <menu id="mainWindowTabsList" class="tab-menu" role="tablist" aria-label="qBittorrent">
+                        <li role="none" class="selected">
+                            <button type="button" id="homeTabButton" data-view="home" role="tab" aria-controls="homePanel" aria-selected="true" tabindex="0">Home</button>
                         </li>
-                        <li id="searchTabLink" role="presentation">
-                            <button type="button" id="searchTabButton" role="tab" aria-controls="searchTabColumn" aria-selected="false" tabindex="-1"><img alt="" src="images/edit-find.svg" width="16" height="16">QBT_TR_HTML(Search)QBT_TR[CONTEXT=MainWindow]</button>
+                        <li role="none">
+                            <button type="button" id="sitesTabButton" data-view="sites" role="tab" aria-controls="sitesPanel" aria-selected="false" tabindex="-1">Sites</button>
                         </li>
-                        <li id="rssTabLink" role="presentation">
-                            <button type="button" id="rssTabButton" role="tab" aria-controls="rssTabColumn" aria-selected="false" tabindex="-1"><img alt="" src="images/application-rss.svg" width="16" height="16">QBT_TR_HTML(RSS)QBT_TR[CONTEXT=MainWindow]</button>
+                        <li role="none">
+                            <button type="button" id="monitoringTabButton" data-view="monitoring" role="tab" aria-controls="monitoringPanel" aria-selected="false" tabindex="-1">Monitoring</button>
                         </li>
-                        <li id="logTabLink" role="presentation">
-                            <button type="button" id="logTabButton" role="tab" aria-controls="logTabColumn" aria-selected="false" tabindex="-1"><img alt="" src="images/help-contents.svg" width="16" height="16">QBT_TR_HTML(Execution Log)QBT_TR[CONTEXT=MainWindow]</button>
+                        <li role="none">
+                            <button type="button" id="securityTabButton" data-view="security" role="tab" aria-controls="securityPanel" aria-selected="false" tabindex="-1">Security</button>
+                        </li>
+                        <li id="transfersTabLink" role="none">
+                            <button type="button" id="transfersTabButton" data-view="transfers" role="tab" aria-controls="mainColumn" aria-selected="false" tabindex="-1"><img alt="" src="images/filter-all.svg" width="16" height="16">QBT_TR_HTML(Transfers)QBT_TR[CONTEXT=MainWindow]</button>
                         </li>
                     </menu>
-                    <div id="dashboardTabNotice" role="status"></div>
                 </div>
                 <span id="dashboardSyncStatus" class="dashboardSyncStatus" role="status" data-state="loading">QBT_TR_HTML(Connecting…)QBT_TR[CONTEXT=HttpServer]</span>
                 <div class="dashboardActions">
                     <button type="button" id="torrentCreatorButton" title="QBT_TR_HTML(Torrent Creator)QBT_TR[CONTEXT=MainWindow]" aria-label="QBT_TR_HTML(Torrent Creator)QBT_TR[CONTEXT=MainWindow]"><img src="images/torrent-creator.svg" alt="" width="18" height="18"></button>
-                    <button type="button" id="preferencesButton" title="QBT_TR_HTML(Options)QBT_TR[CONTEXT=OptionsDialog]" aria-label="QBT_TR_HTML(Options)QBT_TR[CONTEXT=OptionsDialog]"><img src="images/configure.svg" alt="" width="18" height="18"></button>
+                    <button type="button" id="panelSettingsButton" title="QBT_TR_HTML(Options)QBT_TR[CONTEXT=OptionsDialog]" aria-label="QBT_TR_HTML(Options)QBT_TR[CONTEXT=OptionsDialog]"><img src="images/configure.svg" alt="" width="18" height="18"></button>
+                    <button type="button" id="logoutButton">QBT_TR_HTML(Logout)QBT_TR[CONTEXT=MainWindow]</button>
                 </div>
                 <details id="dashboardCommands">
                     <summary>QBT_TR_HTML(More)QBT_TR[CONTEXT=MainWindow]</summary>
@@ -126,9 +137,6 @@
                                     <li><a id="showStatusBarLink" href="#"><img class="MyMenuIcon" src="images/checked-completed.svg" alt="QBT_TR_HTML(Status Bar)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Status Bar)QBT_TR[CONTEXT=MainWindow]</a></li>
                                     <li><a id="showFiltersSidebarLink" href="#"><img class="MyMenuIcon" src="images/checked-completed.svg" alt="QBT_TR_HTML(Filters Sidebar)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Filters Sidebar)QBT_TR[CONTEXT=MainWindow]</a></li>
                                     <li><a id="speedInBrowserTitleBarLink" href="#"><img class="MyMenuIcon" src="images/checked-completed.svg" alt="QBT_TR_HTML(Speed in Title Bar)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Speed in Title Bar)QBT_TR[CONTEXT=MainWindow]</a></li>
-                                    <li class="divider"><a id="showSearchEngineLink" href="#"><img class="MyMenuIcon" src="images/checked-completed.svg" alt="QBT_TR_HTML(Search Engine)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Search Engine)QBT_TR[CONTEXT=MainWindow]</a></li>
-                                    <li><a id="showRssReaderLink" href="#"><img class="MyMenuIcon" src="images/checked-completed.svg" alt="QBT_TR_HTML(RSS)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(RSS Reader)QBT_TR[CONTEXT=MainWindow]</a></li>
-                                    <li><a id="showLogViewerLink" href="#"><img class="MyMenuIcon" src="images/checked-completed.svg" alt="QBT_TR_HTML(Log)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Log)QBT_TR[CONTEXT=MainWindow]</a></li>
                                     <li class="divider"><a id="StatisticsLink" href="#"><img class="MyMenuIcon" src="images/view-statistics.svg" alt="QBT_TR_HTML(Statistics)QBT_TR[CONTEXT=MainWindow]" width="16" height="16">QBT_TR_HTML(Statistics)QBT_TR[CONTEXT=MainWindow]</a></li>
                                 </ul>
                             </li>
@@ -223,6 +231,10 @@
             </div>
         </div>
         <main id="pageWrapper">
+            <section id="homePanel" class="panelPage" tabindex="0"></section>
+            <section id="sitesPanel" class="panelPage invisible" tabindex="0"></section>
+            <section id="monitoringPanel" class="invisible" tabindex="0"></section>
+            <section id="securityPanel" class="invisible" tabindex="0"></section>
         </main>
     </div>
     <ul id="torrentsTableMenu" class="contextMenu">

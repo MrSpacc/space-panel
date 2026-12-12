@@ -2,16 +2,16 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-import { readFileSync } from "node:fs";
 import { afterEach, expect, test, vi } from "vitest";
 
 import "../../private/scripts/dashboard.js";
 
-const template = readFileSync(new URL("../../private/index.html", import.meta.url), "utf8");
+import template from "../../private/index.html?raw";
 
 const mountTabs = () => {
-    const parsedTemplate = new DOMParser().parseFromString(template, "text/html");
-    const tabList = document.importNode(parsedTemplate.getElementById("mainWindowTabsList"), true);
+    const parsedTemplate = document.createElement("template");
+    parsedTemplate.innerHTML = template;
+    const tabList = document.importNode(parsedTemplate.content.getElementById("mainWindowTabsList"), true);
     document.body.append(tabList);
 
     const { initializeTabs, selectTab } = window.qBittorrent.Dashboard;
@@ -36,15 +36,11 @@ test("Dashboard tabs in the WebUI template can switch and reselect views", () =>
 
     expect(tabList.getAttribute("role")).toBe("tablist");
     expect(Array.from(tabList.querySelectorAll("button[role=tab]"), tab => tab.getAttribute("aria-controls"))).toEqual([
-        "mainColumn", "searchTabColumn", "rssTabColumn", "logTabColumn"
+        "homePanel", "sitesPanel", "monitoringPanel", "securityPanel", "mainColumn"
     ]);
-    expectSelectedTab(tabList, "transfersTabButton");
+    expectSelectedTab(tabList, "homeTabButton");
 
-    document.querySelector("#rssTabButton img").click();
-    expect(activateTab).toHaveBeenLastCalledWith("rssTabButton");
-    expectSelectedTab(tabList, "rssTabButton");
-
-    for (const id of ["searchTabButton", "rssTabButton", "logTabButton", "transfersTabButton", "searchTabButton"]) {
+    for (const id of ["sitesTabButton", "monitoringTabButton", "securityTabButton", "transfersTabButton", "homeTabButton"]) {
         document.getElementById(id).click();
         expect(activateTab).toHaveBeenLastCalledWith(id);
         expectSelectedTab(tabList, id);
@@ -54,22 +50,27 @@ test("Dashboard tabs in the WebUI template can switch and reselect views", () =>
 test("Keyboard navigation skips hidden tabs and keeps focus on the active tab", () => {
     const { tabList, activateTab } = mountTabs();
     const transfersTab = document.getElementById("transfersTabButton");
-    const searchTab = document.getElementById("searchTabButton");
-    const rssTab = document.getElementById("rssTabButton");
-    const logTab = document.getElementById("logTabButton");
-    searchTab.parentElement.classList.add("invisible");
-    transfersTab.focus();
+    const securityTab = document.getElementById("securityTabButton");
+    document.getElementById("monitoringTabButton").parentElement.classList.add("invisible");
+    document.getElementById("sitesTabButton").focus();
 
     const press = (key, destination) => {
-        document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+        document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: key, bubbles: true, cancelable: true }));
         expect(activateTab).toHaveBeenLastCalledWith(destination.id);
         expect(document.activeElement).toBe(destination);
         expectSelectedTab(tabList, destination.id);
     };
 
-    press("ArrowRight", rssTab);
-    press("End", logTab);
-    press("ArrowRight", transfersTab);
-    press("ArrowLeft", logTab);
-    press("Home", transfersTab);
+    press("ArrowRight", securityTab);
+    press("End", transfersTab);
+    press("ArrowRight", document.getElementById("homeTabButton"));
+    press("ArrowLeft", transfersTab);
+    press("Home", document.getElementById("homeTabButton"));
+});
+
+test.each(["search", "rss", "log", "unknown", "home", "sites", "transfers", "monitoring", "security"])("Restore saved view %s or fall back to home", (view) => {
+    const { tabList } = mountTabs();
+    window.qBittorrent.Dashboard.restoreTab(tabList, view);
+    const expected = ["sites", "transfers", "monitoring", "security"].includes(view) ? view : "home";
+    expectSelectedTab(tabList, `${expected}TabButton`);
 });

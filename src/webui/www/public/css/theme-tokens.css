@@ -71,3 +71,40 @@
 :root[data-theme="system"] {
     color-scheme: light dark;
 }
+
+:root[data-design="forest"] {
+    --color-canvas: light-dark(#eff5f1, #121f1d);
+    --color-background-primary: light-dark(#ffffff, #1a2c28);
+    --color-background-popup: var(--color-background-primary);
+    --color-background-default: light-dark(#f5faf7, #213631);
+    --color-input: var(--color-background-default);
+    --color-border-default: light-dark(#d5e4d9, #345049);
+    --color-text-default: light-dark(#17342d, #e0efe7);
+    --color-text-muted: light-dark(#456459, #b3c9c1);
+    --color-text-blue: light-dark(#086148, #8ee3c0);
+    --color-action: light-dark(#07654f, #8ee3c0);
+    --color-action-hover: light-dark(#074837, #b2f6d8);
+    --color-selection: light-dark(#cef0df, #23493e);
+    --color-surface-hover: light-dark(#e2f1e8, #28423a);
+    --radius-sm: 10px;
+    --radius-md: 16px;
+}
+
+:root[data-design="ink"] {
+    --color-canvas: light-dark(#f5f2eb, #191817);
+    --color-background-primary: light-dark(#fffdf8, #23221f);
+    --color-background-popup: var(--color-background-primary);
+    --color-background-default: light-dark(#faf7f1, #292825);
+    --color-input: var(--color-background-default);
+    --color-border-default: light-dark(#dad6cc, #45413d);
+    --color-text-default: light-dark(#25211e, #fff8f1);
+    --color-text-muted: light-dark(#655e58, #c0b9ad);
+    --color-text-blue: light-dark(#934420, #f8b585);
+    --color-action: light-dark(#813b1a, #f8b585);
+    --color-action-hover: light-dark(#59250e, #ffcbac);
+    --color-selection: light-dark(#f7e3d4, #513426);
+    --color-surface-hover: light-dark(#eee7dc, #39332e);
+    --radius-sm: 2px;
+    --radius-md: 3px;
+    --font-ui: var(--font-mono);
+}

@@ -41,6 +41,7 @@ window.qBittorrent.ColorScheme ??= (() => {
 
     const update = () => {
         const root = document.documentElement;
+        root.dataset.design = clientData.get("panel_design") ?? "classic";
         const colorScheme = clientData.get("color_scheme");
         const validScheme = (colorScheme === "light") || (colorScheme === "dark");
         const isDark = colorSchemeQuery.matches;
