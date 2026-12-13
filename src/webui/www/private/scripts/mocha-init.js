@@ -83,7 +83,7 @@ window.qBittorrent.Dialog ??= (() => {
         cornerRadius: 5,
         draggable: true,
         footerHeight: 20,
-        icon: "images/qbittorrent-tray.svg",
+        icon: "images/space-panel.png?v=${CACHEID}",
         loadMethod: "xhr",
         maximizable: false,
         method: "post",
@@ -163,7 +163,7 @@ const openRssDownloader = () => {
     const id = "rssdownloaderpage";
     new MochaUI.Window({
         id: id,
-        icon: "images/qbittorrent-tray.svg",
+        icon: "images/space-panel.png?v=${CACHEID}",
         title: "QBT_TR_JS(Rss Downloader)QBT_TR[CONTEXT=AutomatedRssDownloader]",
         loadMethod: "xhr",
         contentURL: "views/rssDownloader.html?v=${CACHEID}",
@@ -226,7 +226,7 @@ const initializeWindows = () => {
 
         new MochaUI.Window({
             id: id,
-            icon: "images/qbittorrent-tray.svg",
+            icon: "images/space-panel.png?v=${CACHEID}",
             title: "QBT_TR_JS(Download from URLs)QBT_TR[CONTEXT=downloadFromURL]",
             loadMethod: "iframe",
             contentURL: contentURL.toString(),
@@ -277,7 +277,7 @@ const initializeWindows = () => {
         const id = "preferencesPage";
         new MochaUI.Window({
             id: id,
-            icon: "images/qbittorrent-tray.svg",
+            icon: "images/space-panel.png?v=${CACHEID}",
             title: "QBT_TR_JS(Options)QBT_TR[CONTEXT=OptionsDialog]",
             loadMethod: "xhr",
             toolbar: true,
@@ -349,7 +349,7 @@ const initializeWindows = () => {
     globalLimitFN = () => {
         new MochaUI.Window({
             id: "globalSpeedLimitsPage",
-            icon: "images/qbittorrent-tray.svg",
+            icon: "images/space-panel.png?v=${CACHEID}",
             title: "QBT_TR_JS(Global Speed Limits)QBT_TR[CONTEXT=MainWindow]",
             loadMethod: "xhr",
             contentURL: "views/globalspeedlimits.html?v=${CACHEID}",
@@ -376,7 +376,7 @@ const initializeWindows = () => {
         });
         new MochaUI.Window({
             id: "uploadLimitPage",
-            icon: "images/qbittorrent-tray.svg",
+            icon: "images/space-panel.png?v=${CACHEID}",
             title: "QBT_TR_JS(Torrent Upload Speed Limiting)QBT_TR[CONTEXT=TransferListWidget]",
             loadMethod: "iframe",
             contentURL: contentURL.toString(),
@@ -423,7 +423,7 @@ const initializeWindows = () => {
         });
         new MochaUI.Window({
             id: "shareRatioPage",
-            icon: "images/qbittorrent-tray.svg",
+            icon: "images/space-panel.png?v=${CACHEID}",
             title: "QBT_TR_JS(Torrent Upload/Download Ratio Limiting)QBT_TR[CONTEXT=UpDownRatioDialog]",
             loadMethod: "iframe",
             contentURL: contentURL.toString(),
@@ -496,7 +496,7 @@ const initializeWindows = () => {
         const id = "statisticspage";
         new MochaUI.Window({
             id: id,
-            icon: "images/qbittorrent-tray.svg",
+            icon: "images/space-panel.png?v=${CACHEID}",
             title: "QBT_TR_JS(Statistics)QBT_TR[CONTEXT=StatsDialog]",
             loadMethod: "xhr",
             contentURL: "views/statistics.html?v=${CACHEID}",
@@ -526,7 +526,7 @@ const initializeWindows = () => {
         });
         new MochaUI.Window({
             id: "downloadLimitPage",
-            icon: "images/qbittorrent-tray.svg",
+            icon: "images/space-panel.png?v=${CACHEID}",
             title: "QBT_TR_JS(Torrent Download Speed Limiting)QBT_TR[CONTEXT=TransferListWidget]",
             loadMethod: "iframe",
             contentURL: contentURL.toString(),
@@ -713,7 +713,7 @@ const initializeWindows = () => {
         });
         new MochaUI.Window({
             id: "setLocationPage",
-            icon: "images/qbittorrent-tray.svg",
+            icon: "images/space-panel.png?v=${CACHEID}",
             title: "QBT_TR_JS(Set location)QBT_TR[CONTEXT=TransferListWidget]",
             loadMethod: "iframe",
             contentURL: contentURL.toString(),
@@ -744,7 +744,7 @@ const initializeWindows = () => {
         });
         new MochaUI.Window({
             id: "renamePage",
-            icon: "images/qbittorrent-tray.svg",
+            icon: "images/space-panel.png?v=${CACHEID}",
             title: "QBT_TR_JS(Rename)QBT_TR[CONTEXT=TransferListWidget]",
             loadMethod: "iframe",
             contentURL: contentURL.toString(),
@@ -766,7 +766,7 @@ const initializeWindows = () => {
             if (row) {
                 new MochaUI.Window({
                     id: "multiRenamePage",
-                    icon: "images/qbittorrent-tray.svg",
+                    icon: "images/space-panel.png?v=${CACHEID}",
                     title: "QBT_TR_JS(Renaming)QBT_TR[CONTEXT=TransferListWidget]",
                     data: { hash: hash },
                     loadMethod: "xhr",
@@ -866,7 +866,7 @@ const initializeWindows = () => {
         });
         new MochaUI.Window({
             id: "newCategoryPage",
-            icon: "images/qbittorrent-tray.svg",
+            icon: "images/space-panel.png?v=${CACHEID}",
             title: "QBT_TR_JS(New Category)QBT_TR[CONTEXT=TransferListWidget]",
             loadMethod: "iframe",
             contentURL: contentURL.toString(),
@@ -908,7 +908,7 @@ const initializeWindows = () => {
         });
         new MochaUI.Window({
             id: "newCategoryPage",
-            icon: "images/qbittorrent-tray.svg",
+            icon: "images/space-panel.png?v=${CACHEID}",
             title: "QBT_TR_JS(New Category)QBT_TR[CONTEXT=CategoryFilterWidget]",
             loadMethod: "iframe",
             contentURL: contentURL.toString(),
@@ -931,7 +931,7 @@ const initializeWindows = () => {
         });
         new MochaUI.Window({
             id: "newSubcategoryPage",
-            icon: "images/qbittorrent-tray.svg",
+            icon: "images/space-panel.png?v=${CACHEID}",
             title: "QBT_TR_JS(New Category)QBT_TR[CONTEXT=CategoryFilterWidget]",
             loadMethod: "iframe",
             contentURL: contentURL.toString(),
@@ -954,7 +954,7 @@ const initializeWindows = () => {
         });
         new MochaUI.Window({
             id: "editCategoryPage",
-            icon: "images/qbittorrent-tray.svg",
+            icon: "images/space-panel.png?v=${CACHEID}",
             title: "QBT_TR_JS(Edit Category)QBT_TR[CONTEXT=TransferListWidget]",
             loadMethod: "iframe",
             contentURL: contentURL.toString(),
@@ -1018,7 +1018,7 @@ const initializeWindows = () => {
         });
         new MochaUI.Window({
             id: "newTagPage",
-            icon: "images/qbittorrent-tray.svg",
+            icon: "images/space-panel.png?v=${CACHEID}",
             title: "QBT_TR_JS(Add tags)QBT_TR[CONTEXT=TransferListWidget]",
             loadMethod: "iframe",
             contentURL: contentURL.toString(),
@@ -1070,7 +1070,7 @@ const initializeWindows = () => {
         });
         new MochaUI.Window({
             id: "newTagPage",
-            icon: "images/qbittorrent-tray.svg",
+            icon: "images/space-panel.png?v=${CACHEID}",
             title: "QBT_TR_JS(New Tag)QBT_TR[CONTEXT=TagFilterWidget]",
             loadMethod: "iframe",
             contentURL: contentURL.toString(),
@@ -1367,7 +1367,7 @@ const initializeWindows = () => {
         const id = "aboutpage";
         new MochaUI.Window({
             id: id,
-            icon: "images/qbittorrent-tray.svg",
+            icon: "images/space-panel.png?v=${CACHEID}",
             title: "QBT_TR_JS(About qBittorrent)QBT_TR[CONTEXT=AboutDialog]",
             loadMethod: "xhr",
             contentURL: "views/about.html?v=${CACHEID}",

@@ -74,8 +74,9 @@ window.qBittorrent.Panel = (() => {
         document.getElementById("logoutButton").textContent = "Выйти";
     }
     const heading = add(home, "header");
+    add(heading, "span", window.location.host, "serverHost");
     add(heading, "h2", text("Server overview", "Обзор сервера"));
-    const updated = add(heading, "span");
+    const updated = add(heading, "span", "", "sampleTime");
     const overview = add(home, "div", "", "overview");
     const section = (title, view) => {
         const box = add(overview, "section");
@@ -87,6 +88,7 @@ window.qBittorrent.Panel = (() => {
     const sites = section(text("Sites", "Сайты"), "sites");
     const security = section(text("Security", "Защита"), "security");
     const torrents = section(text("Torrents", "Торренты"), "transfers");
+    const traffic = section(text("Server traffic", "Трафик сервера"), "monitoring");
     const amount = (bytes, rate = false) => Number.isFinite(bytes) ? window.qBittorrent.Misc.friendlyUnit(bytes, rate) : "—";
     const percent = value => Number.isFinite(value) ? `${Math.round(value)}%` : "—";
     const stat = (parent, title, value, usage = null) => {
@@ -99,6 +101,7 @@ window.qBittorrent.Panel = (() => {
             bar.value = usage;
             bar.setAttribute("aria-label", title);
         }
+        return item;
     };
     const display = (target, result, render) => {
         target.replaceChildren();
@@ -111,6 +114,7 @@ window.qBittorrent.Panel = (() => {
         const [resources, hosts, guard] = await Promise.allSettled(["monitoring/info", "sites/info", "security/info"].map(endpoint => request(endpoint, null, signal)));
         if (signal.aborted)
             return 0;
+        updated.classList.toggle("available", resources.status === "fulfilled");
         updated.textContent = `${text("Checked", "Проверено")} ${new Date().toLocaleTimeString()}`;
         display(server, resources, (data) => {
             stat(server, "CPU", percent(data.cpu), data.cpu);
@@ -118,10 +122,35 @@ window.qBittorrent.Panel = (() => {
             stat(server, text("Memory", "Память"), `${amount(data.ram_used)} / ${amount(data.ram_total)}`, ram);
             stat(server, text("Fullest volume", "Самый заполненный том"), percent(data.disk_percent), data.disk_percent);
         });
+        display(traffic, resources, (data) => {
+            for (const [period, title] of [["day", text("Today", "Сегодня")], ["month", text("This month", "В этом месяце")]]) {
+                const totals = data.traffic?.[period]?.host;
+                const group = add(traffic, "div", "", "trafficPeriod");
+                add(group, "h4", title);
+                stat(group, text("Received", "Получено"), amount(totals?.rx));
+                stat(group, text("Sent", "Отправлено"), amount(totals?.tx));
+            }
+        });
         display(sites, hosts, (data) => {
-            stat(sites, text("Running / total", "Работают / всего"), `${data.sites.filter(site => site.running).length} / ${data.sites.length}`);
-            for (const site of data.sites.slice(0, 3))
-                stat(sites, site.domain, site.running ? text("Running", "Работает") : text("Stopped", "Остановлен"));
+            const system = data.sites.filter(site => site.source === "system");
+            const managed = data.sites.filter(site => site.source !== "system");
+            if (managed.length || !system.length)
+                stat(sites, text("Running / total", "Работают / всего"), `${managed.filter(site => site.running).length} / ${managed.length}`);
+            if (system.length)
+                stat(sites, text("System sites enabled", "Системные включены"), `${system.filter(site => site.enabled).length} / ${system.length}`);
+            for (const site of data.sites.slice(0, 3)) {
+                const configured = site.source === "system";
+                const active = configured ? site.enabled : site.running;
+                const state = configured
+                    ? (active ? text("Enabled", "Включён") : text("Disabled", "Отключён"))
+                    : (active ? text("Running", "Работает") : text("Stopped", "Остановлен"));
+                const row = stat(sites, site.domain, state);
+                row.classList.add(active ? "running" : "stopped");
+            }
+            if (data.systemError)
+                add(sites, "p", data.systemError, "panelError");
+            if (!data.sites.length && !data.systemError && !data.error)
+                add(sites, "p", text("No sites configured", "Сайты пока не добавлены"));
             if (data.error)
                 add(sites, "p", data.error, "panelError");
         });

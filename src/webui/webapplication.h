@@ -122,6 +122,7 @@ private:
     void sendWebUIFile(const Http::HeaderMap &commonHeaders, Http::ResponseWriter &responseWriter);
 
     void translateDocument(QString &data) const;
+    QString viewScriptHashes() const;
 
     // Session management
     QString generateSid() const;
@@ -273,6 +274,7 @@ private:
         QByteArray data;
         QString mimeType;
         QDateTime lastModified;
+        QString scriptHashes;
     };
     QHash<Path, TranslatedFile> m_translatedFiles;
     const QRegularExpression m_trRegex;

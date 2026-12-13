@@ -46,8 +46,30 @@
 ```bash
 cmake -S . -B /tmp/qbittorrent-nox-dashboard-build -DGUI=OFF -DTESTING=ON
 cmake --build /tmp/qbittorrent-nox-dashboard-build --target qbt_app check
-/tmp/qbittorrent-nox-dashboard-build/qbittorrent-nox \
-  --profile="$(mktemp -d /tmp/qbt-webui-preview.XXXXXX)" --webui-port=8081
+preview="$(mktemp -d /tmp/qbt-webui-preview.XXXXXX)"
+mkdir -p "$preview/qBittorrent/config"
+printf '%s\n' '[WebUI]' 'Address=127.0.0.1' 'LocalHostAuth=true' > "$preview/qBittorrent/config/qBittorrent.conf"
+/tmp/qbittorrent-nox-dashboard-build/qbittorrent-nox --profile="$preview" --webui-port=8081
 ```
 
 Открыть <http://127.0.0.1:8081/> в профиле браузера без расширений. Имя пользователя `admin`, временный пароль выводится в терминале после запуска. Для повторного запуска с сохранением настроек использовать тот же тестовый профиль. Перед испытаниями с изменением данных создать отдельную локальную тестовую раздачу.
+
+## Удалённый доступ
+
+На машине разработки HTTP-порт 8081 должен слушать только 127.0.0.1.
+Проверь это командой `ss -lnt 'sport = :8081'`. Без входа адрес
+`http://localhost:8081/api/v2/app/version` должен возвращать 403.
+
+Для удалённой работы используй отдельный профиль со своим постоянным паролем
+и уже настроенный HTTPS-прокси. Например, на том же сервере в существующий
+защищённый блок сайта Caddy с действующим сертификатом можно добавить
+`reverse_proxy 127.0.0.1:8081`. Доступ к сайту ограничь административной сетью
+или VPN. Сохрани проверку Host, защиту CSRF и проверку входа с localhost.
+Задай точное имя сайта в списке разрешённых доменов WebUI. Включи поддержку
+обратного прокси и доверяй только адресу локального прокси 127.0.0.1/32.
+Прокси должен передавать исходный Host, схему HTTPS и проверенный адрес клиента.
+Проверь флаг Secure у cookie сессии. Порт 8081 оставь локальным.
+Не используй URL https://localhost:8081 для этого HTTP-профиля.
+
+Справка — [Caddy reverse_proxy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy)
+и [OWASP TLS](https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html).

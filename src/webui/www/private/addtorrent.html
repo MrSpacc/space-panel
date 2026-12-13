@@ -25,6 +25,9 @@
         "use strict";
 
         window.addEventListener("DOMContentLoaded", (event) => {
+            document.getElementById("autoTMM").addEventListener("change", (_event) => window.qBittorrent.AddTorrent.changeTMM());
+            document.getElementById("categorySelect").addEventListener("change", (event) => window.qBittorrent.AddTorrent.changeCategorySelect(event.currentTarget));
+
             window.addEventListener("keydown", (event) => {
                 switch (event.key) {
                     case "Escape":
@@ -94,7 +97,7 @@
                 savedSelect.append(option);
             }
             savedSelect.hidden = savedLocations.length === 0;
-            savedSelect.addEventListener("change", () => {
+            savedSelect.addEventListener("change", (_event) => {
                 if (savedSelect.value === "")
                     return;
 
@@ -212,7 +215,7 @@
                                     <label for="autoTMM">QBT_TR_HTML(Torrent Management Mode:)QBT_TR[CONTEXT=AddNewTorrentDialog]</label>
                                 </td>
                                 <td class="fullWidth">
-                                    <select id="autoTMM" name="autoTMM" onchange="qBittorrent.AddTorrent.changeTMM()">
+                                    <select id="autoTMM" name="autoTMM">
                                         <option selected value="false">QBT_TR_HTML(Manual)QBT_TR[CONTEXT=AddNewTorrentDialog]</option>
                                         <option value="true">QBT_TR_HTML(Automatic)QBT_TR[CONTEXT=AddNewTorrentDialog]</option>
                                     </select>
@@ -262,7 +265,7 @@
                                 </td>
                                 <td class="fullWidth">
                                     <div class="select-watched-folder-editable">
-                                        <select id="categorySelect" onchange="qBittorrent.AddTorrent.changeCategorySelect(this)">
+                                        <select id="categorySelect">
                                             <option selected value="\other"></option>
                                         </select>
                                         <input type="text" name="category" id="category" aria-labelledby="categoryLabel">

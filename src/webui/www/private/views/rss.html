@@ -133,18 +133,18 @@
             QBT_TR_HTML(Fetching of RSS feeds is disabled now! You can enable it in application settings.)QBT_TR[CONTEXT=RSSWidget]
         </div>
         <div id="rssButtonBar">
-            <button type="button" id="newSubscriptionButton" onclick="qBittorrent.Rss.addRSSFeed()">
+            <button type="button" id="newSubscriptionButton">
                 <img alt="" src="images/list-add.svg" width="16" height="16">QBT_TR_HTML(New subscription)QBT_TR[CONTEXT=RSSWidget]
             </button>
-            <button type="button" id="markReadButton" onclick="qBittorrent.Rss.markSelectedAsRead()">
+            <button type="button" id="markReadButton">
                 <img alt="" src="images/task-complete.svg" width="16" height="16">QBT_TR_HTML(Mark items read)QBT_TR[CONTEXT=RSSWidget]
             </button>
-            <button type="button" id="updateAllButton" onclick="qBittorrent.Rss.refreshAllFeeds()">
+            <button type="button" id="updateAllButton">
                 <img alt="" src="images/view-refresh.svg" width="16" height="16">QBT_TR_HTML(Update all)QBT_TR[CONTEXT=RSSWidget]
             </button>
             <div id="rssFilterToolbar" class="alignRight">
                 <input type="search" id="rssFilterInput" placeholder="QBT_TR_HTML(Filter feed items...)QBT_TR[CONTEXT=MainWindow]" aria-label="QBT_TR_HTML(Filter feed items...)QBT_TR[CONTEXT=MainWindow]" autocorrect="off" autocapitalize="none">
-                <button type="button" id="rssDownloaderButton" onclick="qBittorrent.Rss.openRssDownloader()">
+                <button type="button" id="rssDownloaderButton">
                     <img alt="" src="images/downloading.svg" width="16" height="16">QBT_TR_HTML(RSS Downloader...)QBT_TR[CONTEXT=RSSWidget]
                 </button>
             </div>
@@ -239,6 +239,11 @@
         const rssArticleTable = new window.qBittorrent.DynamicTable.RssArticleTable();
 
         const init = () => {
+            document.getElementById("newSubscriptionButton").addEventListener("click", (_event) => addRSSFeed());
+            document.getElementById("markReadButton").addEventListener("click", (_event) => markSelectedAsRead());
+            document.getElementById("updateAllButton").addEventListener("click", (_event) => refreshAllFeeds());
+            document.getElementById("rssDownloaderButton").addEventListener("click", (_event) => openRssDownloader());
+
             const pref = window.parent.qBittorrent.Cache.preferences.get();
 
             if (!pref.rss_processing_enabled)
@@ -414,7 +419,7 @@
 
             new MochaUI.Window({
                 id: "newFeed",
-                icon: "images/qbittorrent-tray.svg",
+                icon: "images/space-panel.png?v=${CACHEID}",
                 title: "QBT_TR_JS(Please type a RSS feed URL)QBT_TR[CONTEXT=RSSWidget]",
                 loadMethod: "iframe",
                 contentURL: `newfeed.html?v=${CACHEID}&path=${encodeURIComponent(path)}`,
@@ -442,7 +447,7 @@
 
             new MochaUI.Window({
                 id: "newFolder",
-                icon: "images/qbittorrent-tray.svg",
+                icon: "images/space-panel.png?v=${CACHEID}",
                 title: "QBT_TR_JS(Please choose a folder name)QBT_TR[CONTEXT=RSSWidget]",
                 loadMethod: "iframe",
                 contentURL: `newfolder.html?v=${CACHEID}&path=${encodeURIComponent(path)}`,
@@ -883,7 +888,7 @@
         const moveItem = (oldPath) => {
             new MochaUI.Window({
                 id: "renamePage",
-                icon: "images/qbittorrent-tray.svg",
+                icon: "images/space-panel.png?v=${CACHEID}",
                 title: "QBT_TR_JS(Please choose a new name for this RSS feed)QBT_TR[CONTEXT=RSSWidget]",
                 loadMethod: "iframe",
                 contentURL: `rename_feed.html?v=${CACHEID}&oldPath=${encodeURIComponent(oldPath)}`,
@@ -904,7 +909,7 @@
             });
             new MochaUI.Window({
                 id: "editFeedURL",
-                icon: "images/qbittorrent-tray.svg",
+                icon: "images/space-panel.png?v=${CACHEID}",
                 title: "QBT_TR_JS(Please type a RSS feed URL)QBT_TR[CONTEXT=RSSWidget]",
                 loadMethod: "iframe",
                 contentURL: contentURL.toString(),
@@ -920,7 +925,7 @@
             const encodedPaths = paths.map((path) => encodeURIComponent(path));
             new MochaUI.Window({
                 id: "confirmFeedDeletionPage",
-                icon: "images/qbittorrent-tray.svg",
+                icon: "images/space-panel.png?v=${CACHEID}",
                 title: "QBT_TR_JS(Deletion confirmation)QBT_TR[CONTEXT=RSSWidget]",
                 loadMethod: "iframe",
                 contentURL: `confirmfeeddeletion.html?v=${CACHEID}&paths=${encodeURIComponent(encodedPaths.join("|"))}`,

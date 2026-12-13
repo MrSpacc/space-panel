@@ -63,10 +63,63 @@
     color: var(--color-text-red);
 }
 
+#homePanel > header {
+    background: linear-gradient(110deg, var(--color-background-primary) 20%, var(--color-selection));
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    display: grid;
+    gap: 6px;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(18px, 1.7vw, 24px);
+    position: relative;
+}
+
+#homePanel > header::after {
+    background: var(--color-text-blue);
+    content: "";
+    inset: 0 0 0 auto;
+    mask-composite: intersect;
+    mask-image: url("../images/server-rack.svg"), linear-gradient(to right, transparent, black 44%);
+    mask-position: right center, center;
+    mask-repeat: no-repeat;
+    mask-size: auto 100%, 100% 100%;
+    opacity: 0.65;
+    position: absolute;
+    width: 58%;
+    z-index: -1;
+}
+
+#homePanel h2 {
+    font-size: clamp(24px, 3vw, 38px);
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+}
+
+#homePanel .serverHost {
+    color: var(--color-text-blue);
+    font: 550 14px/1.5 var(--font-mono);
+}
+
+.sampleTime::before {
+    background: currentcolor;
+    border-radius: 50%;
+    content: "";
+    display: inline-block;
+    height: 7px;
+    margin-right: 8px;
+    vertical-align: 1px;
+    width: 7px;
+}
+
+.sampleTime.available::before {
+    background: var(--color-text-green);
+}
+
 .overview,
 .siteList {
     display: grid;
-    gap: 14px;
+    gap: var(--space-4);
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
@@ -75,7 +128,8 @@
 }
 
 .siteList > p,
-.overview section:first-child {
+.overview section:first-child,
+.overview section:last-child {
     grid-column: 1 / -1;
 }
 
@@ -84,7 +138,7 @@
     background: var(--color-background-primary);
     border: 1px solid var(--color-border-default);
     border-radius: var(--radius-md);
-    padding: clamp(14px, 1.6vw, 24px);
+    padding: clamp(14px, 1.4vw, 20px);
 }
 
 .overview h3 button {
@@ -102,6 +156,7 @@
 .overview h3 button::after {
     color: var(--color-text-blue);
     content: "→" / "";
+    transition: translate 160ms ease;
 }
 
 .overview h3 button:hover {
@@ -144,11 +199,90 @@
 }
 
 .overview progress {
-    accent-color: var(--color-action);
+    appearance: none;
+    background: var(--color-border-default);
+    border: 0;
+    border-radius: 2px;
+    color: var(--color-text-blue);
     height: 9px;
     margin-top: 8px;
+    mask: repeating-linear-gradient(to right, black 0 7px, transparent 7px 9px);
+    overflow: hidden;
     width: 100%;
 }
+
+.overview progress::-webkit-progress-bar {
+    background: transparent;
+}
+
+.overview progress::-webkit-progress-value {
+    background: currentcolor;
+}
+
+.overview progress::-moz-progress-bar {
+    background: currentcolor;
+}
+
+.overviewStat:nth-child(2) progress,
+.overviewStat.running strong {
+    color: var(--color-text-green);
+}
+
+.overviewStat:nth-child(3) progress {
+    color: var(--color-text-orange);
+}
+
+.overviewStat.stopped strong {
+    color: var(--color-text-muted);
+}
+
+.overview section:last-child > div {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.trafficPeriod {
+    background: var(--color-background-default);
+    border-radius: var(--radius-sm);
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: var(--space-4);
+}
+
+.trafficPeriod h4 {
+    font: 600 14px/1.4 var(--font-ui);
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.trafficPeriod .overviewStat {
+    border: 0;
+    display: grid;
+    padding: 0;
+}
+
+.trafficPeriod strong {
+    font-size: clamp(15px, 1.3vw, 19px);
+}
+
+.trafficPeriod span::before {
+    color: var(--color-text-blue);
+    content: "↓" / "";
+    font-weight: 700;
+    margin-right: 5px;
+}
+
+.trafficPeriod .overviewStat:last-child span::before {
+    color: var(--color-text-green);
+    content: "↑" / "";
+}
+
+.overview h3 button:hover::after {
+    translate: 3px;
+}
+
 
 .siteRunning {
     color: var(--color-text-green);
@@ -276,6 +410,7 @@
 
 @media (width <= 900px) {
     .overview,
+    .overview section:last-child > div,
     .siteList {
         grid-template-columns: 1fr;
     }
@@ -295,6 +430,21 @@
 }
 
 @media (width <= 600px) {
+    #homePanel > header::after {
+        mask-position: calc(100% + 50px) center, center;
+        mask-size: auto 72%, 100% 100%;
+        opacity: 0.38;
+        width: 40%;
+    }
+
+    .trafficPeriod {
+        padding: 10px;
+    }
+
+    .trafficPeriod span {
+        font-size: 12px;
+    }
+
     .panelDialog label:not(:has(input[type="checkbox"])) {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -335,4 +485,23 @@
     #panelSettings nav button {
         padding-inline: 6px;
     }
+}
+
+:root[data-design="black"] #homePanel > header {
+    background: var(--color-canvas);
+}
+
+:root[data-design="black"] .trafficPeriod {
+    border: 1px solid var(--color-border-default);
+}
+
+:root[data-design="black"] .panelDialog::backdrop {
+    background: #00000099;
+}
+
+.panelDialog .systemDomains {
+    line-height: 1.6;
+    margin-block: 12px;
+    overflow-wrap: anywhere;
+    padding-inline-start: 20px;
 }

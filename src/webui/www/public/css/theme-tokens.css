@@ -16,31 +16,31 @@
 }
 
 :root {
-    --color-canvas: light-dark(#f6f7f9, #1a1d21);
-    --color-input: light-dark(#ffffff, #25292e);
-    --color-surface-hover: light-dark(#e9edf2, #30353c);
-    --color-selection: light-dark(#e0edfb, #233d59);
+    --color-canvas: light-dark(#eff4fa, #202c39);
+    --color-input: light-dark(#ffffff, #233141);
+    --color-surface-hover: light-dark(#e9edf2, #3a4e63);
+    --color-selection: light-dark(#e0edfb, #294c72);
     --color-focus: light-dark(#2868af, #86bcfa);
-    --color-border-control: light-dark(#b8c0ca, #535d68);
-    --color-accent-blue: light-dark(#2064ac, #519be2);
-    --color-text-blue: light-dark(#185fa9, #99cafe);
+    --color-border-control: light-dark(#b8c0ca, #62768a);
+    --color-accent-blue: light-dark(#2064ac, #569eff);
+    --color-text-blue: light-dark(#185fa9, #8ac4ff);
     --color-text-orange: light-dark(#ad5c13, #e9ae64);
     --color-text-red: light-dark(#be3540, #ff9299);
-    --color-text-green: light-dark(#1a8958, #51be89);
+    --color-text-green: light-dark(#1a8958, #58dfbb);
     --color-text-white: #fdfcfc;
     --color-text-disabled: light-dark(#788390, #8e98a5);
-    --color-text-muted: light-dark(#586574, #aab4c1);
-    --color-text-default: light-dark(#202832, #e2e7ed);
-    --color-background-primary: light-dark(#ffffff, #1f2328);
+    --color-text-muted: light-dark(#586574, #b3c4d6);
+    --color-text-default: light-dark(#202832, #f2f6fc);
+    --color-background-primary: light-dark(#ffffff, #2d3d4e);
     --color-background-blue: #0056b3;
-    --color-background-popup: light-dark(#ffffff, #24292f);
-    --color-background-default: light-dark(#f8fafc, #23272d);
+    --color-background-popup: light-dark(#ffffff, #314256);
+    --color-background-default: light-dark(#f8fafc, #263545);
     --color-background-hover: light-dark(#40566a, #44566a);
     --color-border-blue: light-dark(#0056b3, #81baff);
-    --color-border-default: light-dark(#e1e6eb, #363d46);
-    --color-action: light-dark(#2364a8, #85bbf0);
-    --color-action-hover: light-dark(#19568f, #9ac9f6);
-    --color-action-active: light-dark(#194875, #6ea9e3);
+    --color-border-default: light-dark(#d7e1ed, #405468);
+    --color-action: light-dark(#2364a8, #88bfff);
+    --color-action-hover: light-dark(#19568f, #a8d3ff);
+    --color-action-active: light-dark(#194875, #70affa);
     --color-action-text: light-dark(#ffffff, #102335);
     --color-terminal: var(--color-canvas);
     --shadow-overlay: 0 6px 20px light-dark(#101c2c18, #00000040);
@@ -107,4 +107,24 @@
     --radius-sm: 2px;
     --radius-md: 3px;
     --font-ui: var(--font-mono);
+}
+
+:root[data-design="black"] {
+    --color-canvas: #000000;
+    --color-background-primary: var(--color-canvas);
+    --color-background-default: var(--color-canvas);
+    --color-background-popup: var(--color-canvas);
+    --color-input: var(--color-canvas);
+    --color-border-default: #404044;
+    --color-border-control: #73737a;
+    --color-surface-hover: #1c1c20;
+    --color-background-hover: #303035;
+    --color-selection: #163252;
+    --color-text-default: #f5f5f7;
+    --color-text-muted: #b6b6bf;
+    --color-text-disabled: #92929b;
+    --color-focus: #90caff;
+    --shadow-overlay: 0 0 0 1px var(--color-border-control);
+
+    color-scheme: dark;
 }

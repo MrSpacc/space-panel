@@ -68,6 +68,35 @@ test("Home shows individual failures without hiding available site data", async 
     expect(fetchMock.mock.calls.map(call => call[0])).toEqual(["api/v2/monitoring/info", "api/v2/sites/info", "api/v2/security/info"]);
 });
 
+test("Home reports host traffic for each period and preserves missing values", async () => {
+    fetchMock.mockResolvedValueOnce(result({
+        traffic: {
+            day: { host: { rx: 0, tx: 15 }, client: { rx: 8, tx: 9 } },
+            month: { host: { rx: 120, tx: null } }
+        }
+    }));
+    window.qBittorrent.Panel.setActive(true);
+    await tick();
+    const values = Array.from(document.querySelectorAll(".trafficPeriod strong"), node => node.textContent);
+    expect(values).toEqual(["0", "15", "120", "—"]);
+});
+
+test("Reopening the site form submits one request with the current values", async () => {
+    window.qBittorrent.Sites.setActive(true);
+    await tick();
+    click("#sitesPanel header button");
+    click("dialog[open] footer button");
+    await tick();
+    click("#sitesPanel header button");
+    document.querySelector("dialog[open] [name=domain]").value = "docs.example.org";
+    document.querySelector("dialog[open] [name=target]").value = "docs";
+    click("dialog[open] .primary");
+    await tick();
+    const saves = fetchMock.mock.calls.filter(call => call[0] === "api/v2/sites/save");
+    expect(saves).toHaveLength(1);
+    expect(saves[0][1].body.get("domain")).toBe("docs.example.org");
+});
+
 test("Only remove stopped sites after confirmation", async () => {
     window.qBittorrent.Sites.setActive(true);
     await tick();
@@ -127,4 +156,87 @@ test("Save design and theme in WebUI client data", async () => {
     await tick();
     expect(window.qBittorrent.ClientData.set).toHaveBeenCalledWith({ panel_design: "forest", color_scheme: "dark" });
     expect(window.qBittorrent.ColorScheme.update).toHaveBeenCalledOnce();
+});
+
+test("Black preserves the saved scheme and re-enables it for other designs", async () => {
+    const client = window.qBittorrent.ClientData;
+    client.get.mockImplementation(key => (key === "color_scheme") ? "light" : "classic");
+    click("#panelSettingsButton");
+    click("[data-group=appearance]");
+    const design = document.querySelector("[name=panel_design]");
+    const scheme = document.querySelector("[name=color_scheme]");
+    design.value = "black";
+    design.dispatchEvent(new Event("change"));
+    expect(scheme.disabled).toBe(true);
+    click("#panelSettings .primary");
+    await tick();
+    expect(client.set).toHaveBeenCalledWith({ panel_design: "black" });
+    design.value = "forest";
+    design.dispatchEvent(new Event("change"));
+    expect(scheme.disabled).toBe(false);
+    expect(scheme.value).toBe("light");
+});
+
+const systemSite = {
+    source: "system", domain: "web.example.org", engine: "caddy", revision: "v1",
+    aliases: ["www.example.org", "docs.example.org"], enabled: true, type: "static",
+    target: "/var/www/main", canEdit: true, canToggle: true
+};
+
+const showSystem = async (changes = {}) => {
+    fetchMock.mockResolvedValueOnce(result({ ...report, sites: [{ ...systemSite, ...changes }] }));
+    window.qBittorrent.Sites.setActive(true);
+    await tick();
+};
+
+test.each(["start", "stop", "save"])("System %s confirms aliases and sends the original revision", async (command) => {
+    await showSystem({ enabled: command !== "start" });
+    click(command === "save" ? ".siteList footer button:last-child" : ".siteList footer button");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const dialog = document.querySelector("dialog[open]");
+    expect([...dialog.querySelectorAll("li")].map(node => node.textContent)).toEqual([systemSite.domain, ...systemSite.aliases]);
+    const expected = { source: "system", engine: "caddy", domain: "web.example.org", revision: "v1" };
+    if (command === "save") {
+        expect(dialog.querySelectorAll("input,select")).toHaveLength(1);
+        expected.target = "/var/www/docs";
+        dialog.querySelector("[name=target]").value = expected.target;
+    }
+    click("dialog[open] .primary");
+    await tick();
+    const [url, options] = fetchMock.mock.calls[1];
+    expect(url).toBe(`api/v2/sites/${command}`);
+    expect(Object.fromEntries(options.body)).toEqual(expected);
+});
+
+test("System polling updates permissions and blocks stale edits without losing input", async () => {
+    await showSystem();
+    click(".siteList footer button:last-child");
+    document.querySelector("dialog[open] input").value = "/var/www/changed";
+    const updated = { ...systemSite, canToggle: false, canEdit: false, revision: "v2", type: "custom", target: "" };
+    fetchMock.mockResolvedValueOnce(result({ ...report, sites: [updated], systemError: "Partial list" }));
+    await vi.advanceTimersByTimeAsync(10000);
+    expect(document.querySelector(".siteList button")).toBeNull();
+    expect(document.querySelector(".siteList").textContent).toContain("Partial list");
+    click("dialog[open] .primary");
+    expect(document.querySelector("dialog[open] input").value).toBe("/var/www/changed");
+    expect(document.querySelector("dialog[open] .panelError").textContent).not.toBe("");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    window.qBittorrent.Sites.setActive(false);
+    await vi.advanceTimersByTimeAsync(20000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+});
+
+test("Only edit a system proxy when toggle permission is absent", async () => {
+    await showSystem({ canToggle: false, type: "proxy", target: "http://127.0.0.1:8080" });
+    expect(document.querySelectorAll(".siteList button")).toHaveLength(1);
+    click(".siteList button");
+    const input = document.querySelector("dialog[open] [name=target]");
+    input.value = "http://127.0.0.1:65536";
+    click("dialog[open] .primary");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    input.value = "http://127.0.0.1:8081";
+    click("dialog[open] .primary");
+    await tick();
+    expect(fetchMock.mock.calls[1][0]).toBe("api/v2/sites/save");
+    expect(fetchMock.mock.calls[1][1].body.get("target")).toBe(input.value);
 });

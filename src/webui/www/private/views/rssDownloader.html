@@ -144,12 +144,12 @@
     <div id="leftRssDownloaderColumn">
         <div id="topMenuBar">
             <b id="rulesTableDesc">QBT_TR_HTML(Download Rules)QBT_TR[CONTEXT=AutomatedRssDownloader]</b>
-            <button type="button" id="newRuleButton" aria-label="QBT_TR_HTML(Add rule)QBT_TR[CONTEXT=AutomatedRssDownloader]" class="imageButton" onclick="qBittorrent.RssDownloader.addRule()"></button>
-            <button type="button" id="deleteRuleButton" aria-label="QBT_TR_HTML(Remove rule)QBT_TR[CONTEXT=AutomatedRssDownloader]" class="imageButton" onclick="qBittorrent.RssDownloader.removeSelectedRule()"></button>
+            <button type="button" id="newRuleButton" aria-label="QBT_TR_HTML(Add rule)QBT_TR[CONTEXT=AutomatedRssDownloader]" class="imageButton"></button>
+            <button type="button" id="deleteRuleButton" aria-label="QBT_TR_HTML(Remove rule)QBT_TR[CONTEXT=AutomatedRssDownloader]" class="imageButton"></button>
         </div>
         <div id="rulesFileButtons">
-            <button type="button" onclick="qBittorrent.RssDownloader.exportRules()">QBT_TR_HTML(Export)QBT_TR[CONTEXT=AutomatedRssDownloader]</button>
-            <button type="button" onclick="qBittorrent.RssDownloader.importRules()">QBT_TR_HTML(Import)QBT_TR[CONTEXT=AutomatedRssDownloader]</button>
+            <button type="button" id="exportRulesButton">QBT_TR_HTML(Export)QBT_TR[CONTEXT=AutomatedRssDownloader]</button>
+            <button type="button" id="importRulesButton">QBT_TR_HTML(Import)QBT_TR[CONTEXT=AutomatedRssDownloader]</button>
             <input type="file" id="rssRulesFileInput" accept=".json" hidden>
         </div>
         <div id="rulesTable">
@@ -173,7 +173,7 @@
         <fieldset class="settings" id="ruleSettings">
             <legend>QBT_TR_HTML(Rule Definition)QBT_TR[CONTEXT=AutomatedRssDownloader]</legend>
             <div class="formRow">
-                <input disabled type="checkbox" id="useRegEx" onclick="qBittorrent.RssDownloader.setElementTitles()">
+                <input disabled type="checkbox" id="useRegEx">
                 <label for="useRegEx">QBT_TR_HTML(Use Regular Expressions)QBT_TR[CONTEXT=AutomatedRssDownloader]</label>
             </div>
             <table class="fullWidth">
@@ -313,7 +313,7 @@ Supports the formats: S01E01, 1x1, 2017.12.31 and 31.12.2017 (Date formats also 
                 </div>
             </div>
         </fieldset>
-        <button disabled type="button" id="saveButton" onclick="qBittorrent.RssDownloader.saveSettings()">
+        <button disabled type="button" id="saveButton">
             QBT_TR_HTML(Save)QBT_TR[CONTEXT=HttpServer]
         </button>
     </div>
@@ -406,6 +406,13 @@ Supports the formats: S01E01, 1x1, 2017.12.31 and 31.12.2017 (Date formats also 
         });
 
         const setup = () => {
+            document.getElementById("newRuleButton").addEventListener("click", (_event) => addRule());
+            document.getElementById("deleteRuleButton").addEventListener("click", (_event) => removeSelectedRule());
+            document.getElementById("exportRulesButton").addEventListener("click", (_event) => exportRules());
+            document.getElementById("importRulesButton").addEventListener("click", (_event) => importRules());
+            document.getElementById("useRegEx").addEventListener("click", (_event) => setElementTitles());
+            document.getElementById("saveButton").addEventListener("click", (_event) => saveSettings());
+
             const pref = window.parent.qBittorrent.Cache.preferences.get();
 
             if (!pref.rss_auto_downloading_enabled)
@@ -573,7 +580,7 @@ Supports the formats: S01E01, 1x1, 2017.12.31 and 31.12.2017 (Date formats also 
         const addRule = () => {
             new MochaUI.Window({
                 id: "newRulePage",
-                icon: "images/qbittorrent-tray.svg",
+                icon: "images/space-panel.png?v=${CACHEID}",
                 title: "QBT_TR_JS(New rule name)QBT_TR[CONTEXT=AutomatedRssDownloader]",
                 loadMethod: "iframe",
                 contentURL: "newrule.html?v=${CACHEID}",
@@ -588,7 +595,7 @@ Supports the formats: S01E01, 1x1, 2017.12.31 and 31.12.2017 (Date formats also 
         const renameRule = (rule) => {
             new MochaUI.Window({
                 id: "renameRulePage",
-                icon: "images/qbittorrent-tray.svg",
+                icon: "images/space-panel.png?v=${CACHEID}",
                 title: "QBT_TR_JS(Rule renaming)QBT_TR[CONTEXT=AutomatedRssDownloader]",
                 loadMethod: "iframe",
                 contentURL: `rename_rule.html?v=${CACHEID}&rule=${encodeURIComponent(rule)}`,
@@ -604,7 +611,7 @@ Supports the formats: S01E01, 1x1, 2017.12.31 and 31.12.2017 (Date formats also 
             new MochaUI.Modal({
                 ...window.qBittorrent.Dialog.baseModalOptions,
                 id: "rssCloneRuleDialog",
-                icon: "images/qbittorrent-tray.svg",
+                icon: "images/space-panel.png?v=${CACHEID}",
                 title: "QBT_TR_JS(Rule cloning)QBT_TR[CONTEXT=AutomatedRssDownloader]",
                 data: {
                     sourceName: rule
@@ -629,7 +636,7 @@ Supports the formats: S01E01, 1x1, 2017.12.31 and 31.12.2017 (Date formats also 
             const encodedRules = rules.map((rule) => encodeURIComponent(rule));
             new MochaUI.Window({
                 id: "removeRulePage",
-                icon: "images/qbittorrent-tray.svg",
+                icon: "images/space-panel.png?v=${CACHEID}",
                 title: "QBT_TR_JS(Rule deletion confirmation)QBT_TR[CONTEXT=AutomatedRssDownloader]",
                 loadMethod: "iframe",
                 contentURL: `confirmruledeletion.html?v=${CACHEID}&rules=${encodeURIComponent(encodedRules.join("|"))}`,
@@ -645,7 +652,7 @@ Supports the formats: S01E01, 1x1, 2017.12.31 and 31.12.2017 (Date formats also 
             const encodedRules = rules.map((rule) => encodeURIComponent(rule));
             new MochaUI.Window({
                 id: "clearRulesPage",
-                icon: "images/qbittorrent-tray.svg",
+                icon: "images/space-panel.png?v=${CACHEID}",
                 title: "QBT_TR_JS(Clear downloaded episodes confirmation)QBT_TR[CONTEXT=AutomatedRssDownloader]",
                 loadMethod: "iframe",
                 contentURL: `confirmruleclear.html?v=${CACHEID}&rules=${encodeURIComponent(encodedRules.join("|"))}`,

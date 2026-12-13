@@ -128,13 +128,8 @@ window.qBittorrent.Client ??= (() => {
     };
 
     const mainTitle = () => {
-        const emDash = "\u2014";
-        const qbtVersion = window.qBittorrent.Cache.qbtVersion.get();
-        let suffix = window.qBittorrent.Cache.preferences.get()["app_instance_name"] || "";
-        if (suffix.length > 0)
-            suffix = ` ${emDash} ${suffix}`;
-        const title = `qBittorrent ${qbtVersion} QBT_TR_JS(WebUI)QBT_TR[CONTEXT=OptionsDialog]${suffix}`;
-        return title;
+        const instance = window.qBittorrent.Cache.preferences.get()["app_instance_name"];
+        return instance ? `space-panel — ${instance}` : "space-panel";
     };
 
     const createAddTorrentWindow = (title, source, metadata = undefined, options = {}) => {
@@ -168,7 +163,7 @@ window.qBittorrent.Client ??= (() => {
 
         new MochaUI.Window({
             id: id,
-            icon: "images/qbittorrent-tray.svg",
+            icon: "images/space-panel.png?v=${CACHEID}",
             title: window.qBittorrent.Misc.escapeHtml(title),
             loadMethod: "iframe",
             contentURL: contentURL.toString(),
@@ -220,7 +215,7 @@ window.qBittorrent.Client ??= (() => {
 
             new MochaUI.Window({
                 id: id,
-                icon: "images/qbittorrent-tray.svg",
+                icon: "images/space-panel.png?v=${CACHEID}",
                 title: "QBT_TR_JS(Add Torrents)QBT_TR[CONTEXT=DownloadFromURLDialog]",
                 loadMethod: "iframe",
                 contentURL: contentURL.toString(),

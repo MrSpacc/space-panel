@@ -19,8 +19,8 @@
     <div>
         <input type="text" id="newPluginPath" placeholder="QBT_TR_HTML(URL or local directory)QBT_TR[CONTEXT=PluginSourceDlg]" autocorrect="off" autocapitalize="none">
         <div style="margin-top: 10px; text-align: center;">
-            <button type="button" id="newPluginCancel" onclick="window.qBittorrent.Client.closeWindow(document.getElementById('installSearchPlugin'));">QBT_TR_HTML(Cancel)QBT_TR[CONTEXT=PluginSourceDlg]</button>
-            <button type="button" id="newPluginOk" onclick="qBittorrent.InstallSearchPlugin.newPluginOk();">QBT_TR_HTML(Ok)QBT_TR[CONTEXT=PluginSourceDlg]</button>
+            <button type="button" id="newPluginCancel">QBT_TR_HTML(Cancel)QBT_TR[CONTEXT=PluginSourceDlg]</button>
+            <button type="button" id="newPluginOk">QBT_TR_HTML(Ok)QBT_TR[CONTEXT=PluginSourceDlg]</button>
         </div>
     </div>
 </div>
@@ -38,6 +38,9 @@
         };
 
         const setup = () => {
+            document.getElementById("newPluginCancel").addEventListener("click", (_event) => window.qBittorrent.Client.closeWindow(document.getElementById("installSearchPlugin")));
+            document.getElementById("newPluginOk").addEventListener("click", (_event) => newPluginOk());
+
             const windowEl = document.getElementById("installSearchPlugin");
 
             windowEl.addEventListener("keydown", (event) => {

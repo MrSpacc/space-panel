@@ -17,6 +17,7 @@
 
 #include "base/global.h"
 #include "api/apierror.h"
+#include "systemsites.h"
 
 namespace
 {
@@ -293,11 +294,15 @@ QJsonObject Sites::Manager::info() const
         row.insert(u"error"_s, m_errors.value(site.engine));
         rows.append(row);
     }
+    QString systemError;
+    const auto existing = System::discover(m_panelPort, systemError);
+    for (const auto &row : existing)
+        rows.append(row);
     QJsonObject engines;
     for (const auto &name : ENGINES)
         engines.insert(name, !m_programs.value(name).isEmpty());
     return {
-        {u"root"_s, m_root}, {u"engines"_s, engines}, {u"certbot"_s, !m_programs.value(u"certbot"_s).isEmpty()},
+        {u"systemError"_s, systemError}, {u"root"_s, m_root}, {u"engines"_s, engines}, {u"certbot"_s, !m_programs.value(u"certbot"_s).isEmpty()},
         {u"busy"_s, m_busy}, {u"error"_s, m_error}, {u"sites"_s, rows}
     };
 }
@@ -345,6 +350,32 @@ void Sites::Manager::apply(const QString &action, const QHash<QString, QString> 
         throw APIError(APIErrorType::Conflict, tr("Another site operation is in progress"));
 
     const QString domain = params.value(u"domain"_s).trimmed().toLower();
+    if (params.value(u"source"_s) == u"system")
+    {
+        m_busy = true;
+        m_error.clear();
+        QMetaObject::invokeMethod(m_runtime, [this, action, params]
+        {
+            const QString error = System::apply(m_panelPort, action, params);
+            QMetaObject::invokeMethod(this, [this, error]
+            {
+                m_busy = false;
+                m_error = error;
+            });
+        });
+        return;
+    }
+    if (action == u"save")
+    {
+        QString error;
+        const auto existing = System::discover(m_panelPort, error);
+        for (const auto &item : existing)
+        {
+            const auto row = item.toObject();
+            if ((row.value(u"domain"_s) == domain) || row.value(u"aliases"_s).toArray().contains(domain))
+                throw APIError(APIErrorType::Conflict, tr("Domain already belongs to a system site"));
+        }
+    }
     Registry next = m_sites;
     Site site = next.value(domain);
     if ((action != u"save") && site.domain.isEmpty())

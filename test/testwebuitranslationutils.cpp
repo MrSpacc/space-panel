@@ -29,6 +29,7 @@
 #include <QObject>
 #include <QTest>
 
+#include "webui/scriptpolicy.h"
 #include "webui/translationutils.h"
 
 using namespace Qt::Literals::StringLiterals;
@@ -42,6 +43,15 @@ public:
     TestWebUITranslationUtils() = default;
 
 private slots:
+    void testScriptSources() const
+    {
+        const QString page = u"<script src='app.js'></script><script>a\r\nb</script><script>c</script>"_s;
+        QCOMPARE(ScriptPolicy::hashes(page, false), u" 'sha256-fhj3NzEbLcOy8mndeDlrA1HxT7Zu+oefdoyyMYGIPHg=' 'sha256-Ln0sA6lQeuJl7PW1NWiFpTOTogKdJBOUmXJloaJa78Y='"_s);
+        QCOMPARE(ScriptPolicy::hashes(page, true), u" 'sha256-BDi3f8BstNrp2n20v8qJXCsKTWYYFdQ7vWrNSJCBQts='"_s);
+        QVERIFY(ScriptPolicy::hashes(u"<script src='app.js'></script>"_s, false).isEmpty());
+        QVERIFY(ScriptPolicy::hashes(u"<button onclick='fn()'>Click</button>"_s, true).isEmpty());
+    }
+
     void testEscapeHTML() const
     {
         QCOMPARE(TranslationUtils::escapeHTML(u""_s), u""_s);

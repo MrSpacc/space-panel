@@ -24,11 +24,13 @@ add_library(qbt_webui STATIC
     monitoring.h
     panelsettings.h
     requestorigin.h
+    scriptpolicy.h
     searchjobmanager.h
     securityguard.h
     securitylog.h
     siteconfig.h
     sitemanager.h
+    systemsites.h
     translationutils.h
     webapplication.h
     websession.h
@@ -55,11 +57,13 @@ add_library(qbt_webui STATIC
     monitoring.cpp
     panelsettings.cpp
     requestorigin.cpp
+    scriptpolicy.cpp
     searchjobmanager.cpp
     securityguard.cpp
     securitylog.cpp
     siteconfig.cpp
     sitemanager.cpp
+    systemsites.cpp
     translationutils.cpp
     webapplication.cpp
     websession.cpp

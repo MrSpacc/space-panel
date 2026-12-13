@@ -126,6 +126,19 @@ window.qBittorrent.Search ??= (() => {
     });
 
     const init = () => {
+        document.getElementById("searchPattern").addEventListener("input", (_event) => onSearchPatternChanged());
+        document.getElementById("categorySelect").addEventListener("change", (_event) => categorySelected());
+        document.getElementById("pluginsSelect").addEventListener("change", (_event) => pluginSelected());
+        document.getElementById("startSearchButton").addEventListener("click", (_event) => startStopSearch());
+        document.getElementById("searchInTorrentName").addEventListener("change", (_event) => searchInTorrentName());
+        document.getElementById("searchMinSeedsFilter").addEventListener("change", (_event) => searchSeedsFilterChanged());
+        document.getElementById("searchMaxSeedsFilter").addEventListener("change", (_event) => searchSeedsFilterChanged());
+        document.getElementById("searchMinSizeFilter").addEventListener("change", (_event) => searchSizeFilterChanged());
+        document.getElementById("searchMinSizePrefix").addEventListener("change", (_event) => searchSizeFilterPrefixChanged());
+        document.getElementById("searchMaxSizeFilter").addEventListener("change", (_event) => searchSizeFilterChanged());
+        document.getElementById("searchMaxSizePrefix").addEventListener("change", (_event) => searchSizeFilterPrefixChanged());
+        document.getElementById("manageSearchPlugins").addEventListener("click", (_event) => manageSearchPlugins());
+
         document.getElementById("searchInTorrentName").value = (window.qBittorrent.ClientData.get("search_in_filter") === "names") ? "names" : "everywhere";
         const searchResultsTableContextMenu = new window.qBittorrent.ContextMenu.ContextMenu({
             targets: "#searchResultsTableDiv tbody tr",
@@ -695,7 +708,7 @@ window.qBittorrent.Search ??= (() => {
             new MochaUI.Window({
                 id: id,
                 title: "QBT_TR_JS(Search plugins)QBT_TR[CONTEXT=PluginSelectDlg]",
-                icon: "images/qbittorrent-tray.svg",
+                icon: "images/space-panel.png?v=${CACHEID}",
                 loadMethod: "xhr",
                 contentURL: "views/searchplugins.html?v=${CACHEID}",
                 scrollbars: false,

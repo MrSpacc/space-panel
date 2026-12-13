@@ -141,7 +141,7 @@ window.qBittorrent.PropPeers ??= (() => {
 
                 new MochaUI.Window({
                     id: "addPeersPage",
-                    icon: "images/qbittorrent-tray.svg",
+                    icon: "images/space-panel.png?v=${CACHEID}",
                     title: "QBT_TR_JS(Add Peers)QBT_TR[CONTEXT=PeersAdditionDialog]",
                     loadMethod: "iframe",
                     contentURL: `addpeers.html?v=${CACHEID}&hash=${hash}`,

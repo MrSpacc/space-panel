@@ -45,6 +45,7 @@
         <file>private/images/error.svg</file>
         <file>private/images/filter-active.svg</file>
         <file>private/images/filter-all.svg</file>
+        <file>private/images/server-rack.svg</file>
         <file>private/images/filter-inactive.svg</file>
         <file>private/images/filter-stalled.svg</file>
         <file>private/images/firewalled.svg</file>
@@ -466,6 +467,8 @@
         <file>public/css/noscript.css</file>
         <file>public/images/qbittorrent-tray.svg</file>
         <file>public/images/qbittorrent32.png</file>
+        <file>public/images/space-panel.png</file>
+        <file>public/images/space-panel-banner.png</file>
         <file>public/index.html</file>
         <file>public/robots.txt</file>
         <file>public/scripts/login.js</file>

@@ -89,7 +89,8 @@ window.qBittorrent.Sites = (() => {
         const actions = add(form, "footer");
         button(actions, text("Cancel", "Отмена"), () => dialog.close());
         add(actions, "button", label, "primary").type = "submit";
-        form.onsubmit = (event) => {
+        const controller = new AbortController();
+        form.addEventListener("submit", (event) => {
             event.preventDefault();
             error.textContent = "";
             if (info?.busy !== false) {
@@ -103,8 +104,13 @@ window.qBittorrent.Sites = (() => {
                 return;
             }
             void change(command, data);
-        };
+        }, { signal: controller.signal });
+        dialog.addEventListener("close", (_event) => controller.abort(), { once: true });
         dialog.showModal();
+    };
+    const validProxy = (target) => {
+        const match = /^http:\/\/127\.0\.0\.1:([1-9]\d{0,4})$/u.exec(target);
+        return (match !== null) && (Number(match[1]) <= 65535);
     };
     const edit = (site = null) => {
         form.replaceChildren();
@@ -137,7 +143,7 @@ window.qBittorrent.Sites = (() => {
             return input;
         });
         const updatePorts = () => {
-            const other = info.sites.find(item => item.enabled && (item.engine === engine.value) && (item.domain !== site?.domain));
+            const other = info.sites.find(item => (item.source !== "system") && item.enabled && (item.engine === engine.value) && (item.domain !== site?.domain));
             for (const port of ports) {
                 port.readOnly = other !== undefined;
                 port.value = other?.[port.name] ?? site?.[port.name] ?? ((port.name === "http") ? 80 : 443);
@@ -153,10 +159,10 @@ window.qBittorrent.Sites = (() => {
                 return text("Domain already exists.", "Такой домен уже есть.");
             if ((data.type === "static") && (/[\\/]/u.test(data.target) || [".", "..", ""].includes(data.target)))
                 return text("Enter one folder name without slashes.", "Введите имя папки без слешей.");
-            if ((data.type === "proxy") && !/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/u.test(data.target))
+            if ((data.type === "proxy") && !validProxy(data.target))
                 return text("Use http://127.0.0.1 with a port.", "Укажите адрес вида http://127.0.0.1:3000.");
             const pair = [Number(data.http), Number(data.https)];
-            if ((pair[0] === pair[1]) || info.sites.some(item => item.enabled && (item.domain !== data.domain) && (item.engine !== data.engine) && (pair.includes(item.http) || pair.includes(item.https))))
+            if ((pair[0] === pair[1]) || info.sites.some(item => (item.source !== "system") && item.enabled && (item.domain !== data.domain) && (item.engine !== data.engine) && (pair.includes(item.http) || pair.includes(item.https))))
                 return text("Choose different ports for each server.", "Выберите разные порты для каждого веб-сервера.");
             return true;
         });
@@ -177,10 +183,64 @@ window.qBittorrent.Sites = (() => {
         agree.checked = false;
         open(text("Issue certificate", "Выпустить сертификат"), "certificate");
     };
+    const systemAction = (site, command, label) => {
+        const { source, domain, engine, revision } = site;
+        const editing = command === "save";
+        form.replaceChildren();
+        add(form, "h2", label);
+        add(form, "p", text(`System configuration · ${engines[engine]}`, `Системная конфигурация · ${engines[engine]}`));
+        if (editing) {
+            const files = site.type === "static";
+            const target = field(files ? text("Absolute path", "Полный путь") : text("Destination", "Адрес"), "target", site.target);
+            target.placeholder = files ? "/var/www/example" : "http://127.0.0.1:3000";
+        }
+        add(form, "p", text("The change applies to all listed domains.", "Изменение затронет все перечисленные домены."));
+        const domains = add(form, "ul", "", "systemDomains");
+        for (const name of [domain, ...site.aliases])
+            add(domains, "li", name);
+        open(editing ? text("Save", "Сохранить") : label, command, (data) => {
+            const current = info.sites.find(item => (item.source === "system") && (item.engine === engine) && (item.domain === domain));
+            if (!current || (current.revision !== revision) || (current.enabled !== site.enabled) || !(editing ? current.canEdit : current.canToggle))
+                return text("Configuration changed. Reopen this site.", "Конфигурация изменилась. Откройте сайт заново.");
+            if (editing) {
+                data.target = data.target.trim();
+                if ((site.type === "static") && !data.target.startsWith("/"))
+                    return text("Enter an absolute path.", "Укажите полный путь к каталогу.");
+                if ((site.type === "proxy") && !validProxy(data.target))
+                    return text("Use HTTP on 127.0.0.1 with a port.", "Укажите HTTP-адрес на 127.0.0.1 с портом.");
+            }
+            Object.assign(data, { source, domain, engine, revision });
+            return true;
+        });
+    };
+    const renderSystem = (site, row, heading) => {
+        add(heading, "strong", site.enabled ? text("Enabled", "Включён") : text("Disabled", "Отключён"), site.enabled ? "siteRunning" : "");
+        const type = types[site.type] ?? text("Custom configuration", "Своя конфигурация");
+        add(row, "p", [text("System", "Системный"), engines[site.engine], type, site.target].filter(Boolean).join(" · "));
+        if (site.aliases.length)
+            add(row, "p", `${text("Aliases", "Алиасы")} · ${site.aliases.join(", ")}`);
+        if (!site.canToggle && !site.canEdit) {
+            add(row, "p", text("Read only", "Только просмотр"));
+            return;
+        }
+        const actions = add(row, "footer");
+        if (site.canToggle) {
+            const label = site.enabled ? text("Disable", "Отключить") : text("Enable", "Включить");
+            button(actions, label, () => systemAction(site, site.enabled ? "stop" : "start", label));
+        }
+        if (site.canEdit) {
+            const label = text("Edit target", "Изменить назначение");
+            button(actions, label, () => systemAction(site, "save", label));
+        }
+    };
     const renderSite = (site) => {
         const row = add(list, "section");
         const heading = add(row, "header");
         add(heading, "h3", site.domain);
+        if (site.source === "system") {
+            renderSystem(site, row, heading);
+            return;
+        }
         const state = site.running ? text("Running", "Работает") : (site.enabled ? text("Not running", "Не запустился") : text("Stopped", "Остановлен"));
         add(heading, "strong", state, site.running ? "siteRunning" : "");
         const target = (site.type === "static") ? `${info.root}/${site.target}` : site.target;
@@ -222,9 +282,11 @@ window.qBittorrent.Sites = (() => {
         list.replaceChildren();
         if (data.error)
             add(list, "p", data.error, "panelError");
+        if (data.systemError)
+            add(list, "p", data.systemError, "panelError");
         for (const site of data.sites)
             renderSite(site);
-        if (data.sites.length === 0)
+        if (!data.systemError && !data.error && (data.sites.length === 0))
             add(list, "p", text("No sites configured.", "Сайты ещё не добавлены."));
     };
     const setActive = poller(panel, async signal => {

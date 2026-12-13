@@ -51,6 +51,8 @@
             fileRenamer.hash = data.hash;
 
             const localPreferences = new window.qBittorrent.LocalPreferences.LocalPreferences();
+            document.getElementById("multirename_rememberprefs_checkbox").addEventListener("change", (event) => localPreferences.set("multirename_rememberPreferences", event.currentTarget.checked));
+
 
             // Load Multi Rename Preferences
             const multiRenamePrefChecked = localPreferences.get("multirename_rememberPreferences", "true") === "true";
@@ -380,7 +382,7 @@
     <div style="padding: 0px 10px 0px 0px;">
         <div style="float: left; height: 100%; width: 228px;">
             <div class="formRow">
-                <input type="checkbox" id="multirename_rememberprefs_checkbox" onchange="localPreferences.set('multirename_rememberPreferences', this.checked);">
+                <input type="checkbox" id="multirename_rememberprefs_checkbox">
                 <label for="multirename_rememberprefs_checkbox">QBT_TR_HTML(Remember Multi-Rename settings)QBT_TR[CONTEXT=OptionsDialog]</label>
             </div>
             <hr>

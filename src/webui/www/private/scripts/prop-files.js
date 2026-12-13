@@ -127,7 +127,7 @@ window.qBittorrent.PropFiles ??= (() => {
 
         new MochaUI.Window({
             id: "renamePage",
-            icon: "images/qbittorrent-tray.svg",
+            icon: "images/space-panel.png?v=${CACHEID}",
             title: "QBT_TR_JS(Renaming)QBT_TR[CONTEXT=TorrentContentTreeView]",
             loadMethod: "iframe",
             contentURL: `rename_file.html?v=${CACHEID}&hash=${hash}&isFolder=${node.isFolder}&path=${encodeURIComponent(path)}`,
@@ -147,7 +147,7 @@ window.qBittorrent.PropFiles ??= (() => {
     const multiFileRename = (hash, selectedRows) => {
         new MochaUI.Window({
             id: "multiRenamePage",
-            icon: "images/qbittorrent-tray.svg",
+            icon: "images/space-panel.png?v=${CACHEID}",
             title: "QBT_TR_JS(Renaming)QBT_TR[CONTEXT=TorrentContentTreeView]",
             data: { hash: hash, selectedRows: selectedRows },
             loadMethod: "xhr",

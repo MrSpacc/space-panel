@@ -234,7 +234,7 @@ window.qBittorrent.PropTrackers ??= (() => {
 
         new MochaUI.Window({
             id: "trackersPage",
-            icon: "images/qbittorrent-tray.svg",
+            icon: "images/space-panel.png?v=${CACHEID}",
             title: "QBT_TR_JS(Add trackers)QBT_TR[CONTEXT=TrackersAdditionDialog]",
             loadMethod: "iframe",
             contentURL: `addtrackers.html?v=${CACHEID}&hash=${current_hash}`,
@@ -267,7 +267,7 @@ window.qBittorrent.PropTrackers ??= (() => {
 
         new MochaUI.Window({
             id: "trackersPage",
-            icon: "images/qbittorrent-tray.svg",
+            icon: "images/space-panel.png?v=${CACHEID}",
             title: "QBT_TR_JS(Tracker editing)QBT_TR[CONTEXT=TrackerListWidget]",
             loadMethod: "iframe",
             contentURL: contentURL.toString(),

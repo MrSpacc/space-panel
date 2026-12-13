@@ -97,7 +97,7 @@
     <fieldset class="settings">
         <legend>QBT_TR_HTML(Search)QBT_TR[CONTEXT=OptionsDialog]</legend>
         <div class="formRow" style="margin-bottom: 3px;">
-            <input type="checkbox" id="storeSearchJobs" onclick="qBittorrent.Preferences.updateStoreSearchJobsEnabled();">
+            <input type="checkbox" id="storeSearchJobs">
             <label for="storeSearchJobs">QBT_TR_HTML(Save search tabs)QBT_TR[CONTEXT=OptionsDialog]</label>
         </div>
         <div class="formRow" style="margin-bottom: 3px; margin-left: 30px;">
@@ -108,7 +108,7 @@
 
     <fieldset class="settings">
         <legend>
-            <input type="checkbox" id="filelog_checkbox" onclick="qBittorrent.Preferences.updateFileLogEnabled();">
+            <input type="checkbox" id="filelog_checkbox">
             <label for="filelog_checkbox">QBT_TR_HTML(Log Files)QBT_TR[CONTEXT=OptionsDialog]</label>
         </legend>
         <div class="formRow">
@@ -118,15 +118,15 @@
         <table>
             <tbody>
                 <tr>
-                    <td><input type="checkbox" id="filelog_backup_checkbox" onclick="qBittorrent.Preferences.updateFileLogBackupEnabled();"></td>
+                    <td><input type="checkbox" id="filelog_backup_checkbox"></td>
                     <td><label id="filelogMaxSizeLabel" for="filelog_backup_checkbox">QBT_TR_HTML(Backup the log file after:)QBT_TR[CONTEXT=OptionsDialog]</label></td>
-                    <td><input id="filelog_max_size_input" type="number" min="1" max="1024000" value="65" onchange="qBittorrent.Preferences.numberInputLimiter(this);" aria-labelledby="filelogMaxSizeLabel">&nbsp;&nbsp;QBT_TR_HTML(KiB)QBT_TR[CONTEXT=OptionsDialog]</td>
+                    <td><input id="filelog_max_size_input" type="number" min="1" max="1024000" value="65" aria-labelledby="filelogMaxSizeLabel">&nbsp;&nbsp;QBT_TR_HTML(KiB)QBT_TR[CONTEXT=OptionsDialog]</td>
                 </tr>
                 <tr>
-                    <td><input type="checkbox" id="filelog_delete_old_checkbox" onclick="qBittorrent.Preferences.updateFileLogDeleteEnabled();"></td>
+                    <td><input type="checkbox" id="filelog_delete_old_checkbox"></td>
                     <td><label id="filelogDeleteOldLabel" for="filelog_delete_old_checkbox">QBT_TR_HTML(Delete backup logs older than:)QBT_TR[CONTEXT=OptionsDialog]</label></td>
                     <td>
-                        <input type="number" min="1" max="365" value="6" id="filelog_age_input" onchange="qBittorrent.Preferences.numberInputLimiter(this);" aria-labelledby="filelogDeleteOldLabel">
+                        <input type="number" min="1" max="365" value="6" id="filelog_age_input" aria-labelledby="filelogDeleteOldLabel">
                         <select id="filelog_age_type_select" aria-labelledby="filelogDeleteOldLabel">
                             <option value="0">QBT_TR_HTML(days)QBT_TR[CONTEXT=OptionsDialog]</option>
                             <option value="1" selected>QBT_TR_HTML(months)QBT_TR[CONTEXT=OptionsDialog]</option>
@@ -198,7 +198,7 @@
                 <tbody>
                     <tr>
                         <td>
-                            <input type="checkbox" id="torrentBackupDirCheckbox" onclick="qBittorrent.Preferences.updateTorrentBackupControls();">
+                            <input type="checkbox" id="torrentBackupDirCheckbox">
                             <label id="backupDirLabel" for="torrentBackupDirCheckbox">QBT_TR_HTML(Store backup in:)QBT_TR[CONTEXT=OptionsDialog]</label>
                         </td>
                         <td>
@@ -207,7 +207,7 @@
                     </tr>
                     <tr>
                         <td>
-                            <input type="checkbox" id="torrentBackupFinishedDirCheckbox" onclick="qBittorrent.Preferences.updateFinishedTorrentBackupControls();">
+                            <input type="checkbox" id="torrentBackupFinishedDirCheckbox">
                             <label id="backupDirFinLabel" for="torrentBackupFinishedDirCheckbox">QBT_TR_HTML(When torrent finished move backup to:)QBT_TR[CONTEXT=OptionsDialog]</label>
                         </td>
                         <td>
@@ -316,7 +316,7 @@
                 </tr>
                 <tr>
                     <td>
-                        <input type="checkbox" id="temppath_checkbox" onclick="qBittorrent.Preferences.updateTempDirEnabled();">
+                        <input type="checkbox" id="temppath_checkbox">
                         <label id="tempPathLabel" for="temppath_checkbox">QBT_TR_HTML(Use another path for incomplete torrents:)QBT_TR[CONTEXT=OptionsDialog]</label>
                     </td>
                     <td>
@@ -342,7 +342,7 @@
 
     <fieldset class="settings">
         <legend>
-            <input type="checkbox" id="excludedFileNamesCheckbox" onclick="qBittorrent.Preferences.updateExcludedFileNamesEnabled();">
+            <input type="checkbox" id="excludedFileNamesCheckbox">
             <label id="excludedFileNamesLabel" for="excludedFileNamesCheckbox">QBT_TR_HTML(Excluded file names)QBT_TR[CONTEXT=OptionsDialog]</label>
         </legend>
         <textarea id="excludedFileNamesTextarea" rows="6" cols="70" aria-labelledby="excludedFileNamesLabel" title="QBT_TR_HTML(Blacklist filtered file names from being downloaded from torrent(s).
@@ -366,7 +366,7 @@ readme[0-9].txt: filter 'readme1.txt', 'readme2.txt' but not 'readme10.txt'.)QBT
 
     <fieldset class="settings">
         <legend>
-            <input type="checkbox" id="mail_notification_checkbox" onclick="qBittorrent.Preferences.updateMailNotification();">
+            <input type="checkbox" id="mail_notification_checkbox">
             <label for="mail_notification_checkbox">QBT_TR_HTML(Email notification upon download completion)QBT_TR[CONTEXT=OptionsDialog]</label>
         </legend>
         <table>
@@ -434,7 +434,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
         </table>
         <fieldset class="settings">
             <legend>
-                <input type="checkbox" id="mail_auth_checkbox" onclick="qBittorrent.Preferences.updateMailAuthSettings();">
+                <input type="checkbox" id="mail_auth_checkbox">
                 <label for="mail_auth_checkbox">QBT_TR_HTML(Authentication)QBT_TR[CONTEXT=OptionsDialog]</label>
             </legend>
             <table>
@@ -459,7 +459,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
             </table>
         </fieldset>
         <div class="formRow">
-            <input type="button" id="mail_test_button" value="QBT_TR_HTML(Send test email)QBT_TR[CONTEXT=OptionsDialog]" onclick="qBittorrent.Preferences.sendTestEmail();">
+            <input type="button" id="mail_test_button" value="QBT_TR_HTML(Send test email)QBT_TR[CONTEXT=OptionsDialog]">
         </div>
     </fieldset>
 
@@ -468,12 +468,12 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
             QBT_TR_HTML(Run external program)QBT_TR[CONTEXT=OptionsDialog]
         </legend>
         <div class="formRow">
-            <input type="checkbox" id="autorunOnTorrentAddedCheckbox" onclick="qBittorrent.Preferences.updateAutoRunOnTorrentAdded();">
+            <input type="checkbox" id="autorunOnTorrentAddedCheckbox">
             <label id="autorunOnTorrentAddedLabel" for="autorunOnTorrentAddedCheckbox">QBT_TR_HTML(Run on torrent added:)QBT_TR[CONTEXT=OptionsDialog]</label>
             <input type="text" id="autorunOnTorrentAddedProgram" aria-labelledby="autorunOnTorrentAddedLabel" style="width: 100%;">
         </div>
         <div class="formRow">
-            <input type="checkbox" id="autorun_checkbox" onclick="qBittorrent.Preferences.updateAutoRun();">
+            <input type="checkbox" id="autorun_checkbox">
             <label id="autorunLabel" for="autorun_checkbox">QBT_TR_HTML(Run on torrent finished:)QBT_TR[CONTEXT=OptionsDialog]</label>
             <input type="text" id="autorunProg_txt" aria-labelledby="autorunLabel" style="width: 100%;">
         </div>
@@ -512,7 +512,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
         <div class="formRow">
             <label for="portValue">QBT_TR_HTML(Port used for incoming connections:)QBT_TR[CONTEXT=OptionsDialog]</label>
             <input type="text" id="portValue" style="width: 6em;" title="QBT_TR_HTML(Set to 0 to let your system pick an unused port)QBT_TR[CONTEXT=OptionsDialog]">
-            <button type="button" onclick="qBittorrent.Preferences.generateRandomPort();">QBT_TR_HTML(Random)QBT_TR[CONTEXT=OptionsDialog]</button>
+            <button type="button" id="randomPortButton">QBT_TR_HTML(Random)QBT_TR[CONTEXT=OptionsDialog]</button>
         </div>
         <div class="formRow">
             <input type="checkbox" id="upnpCheckbox">
@@ -526,28 +526,28 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
             <tbody>
                 <tr>
                     <td>
-                        <input type="checkbox" id="maxConnectionsCheckbox" onclick="qBittorrent.Preferences.updateMaxConnecEnabled();">
+                        <input type="checkbox" id="maxConnectionsCheckbox">
                         <label id="maxConnectionsLabel" for="maxConnectionsCheckbox">QBT_TR_HTML(Global maximum number of connections:)QBT_TR[CONTEXT=OptionsDialog]</label>
                     </td>
                     <td><input type="text" id="maxConnectionsValue" aria-labelledby="maxConnectionsLabel" style="width: 6em;"></td>
                 </tr>
                 <tr>
                     <td>
-                        <input type="checkbox" id="maxConnectionsPerTorrentCheckbox" onclick="qBittorrent.Preferences.updateMaxConnecPerTorrentEnabled();">
+                        <input type="checkbox" id="maxConnectionsPerTorrentCheckbox">
                         <label id="maxConnectionsPerTorrentLabel" for="maxConnectionsPerTorrentCheckbox">QBT_TR_HTML(Maximum number of connections per torrent:)QBT_TR[CONTEXT=OptionsDialog]</label>
                     </td>
                     <td><input type="text" id="maxConnectionsPerTorrentValue" aria-labelledby="maxConnectionsPerTorrentLabel" style="width: 6em;"></td>
                 </tr>
                 <tr>
                     <td>
-                        <input type="checkbox" id="maxUploadsCheckbox" onclick="qBittorrent.Preferences.updateMaxUploadsEnabled();">
+                        <input type="checkbox" id="maxUploadsCheckbox">
                         <label id="maxUploadsLabel" for="maxUploadsCheckbox">QBT_TR_HTML(Global maximum number of upload slots:)QBT_TR[CONTEXT=OptionsDialog]</label>
                     </td>
                     <td><input type="text" id="max_uploads_value" aria-labelledby="maxUploadsLabel" style="width: 6em;"></td>
                 </tr>
                 <tr>
                     <td>
-                        <input type="checkbox" id="maxUploadsPerTorrentCheckbox" onclick="qBittorrent.Preferences.updateMaxUploadsPerTorrentEnabled();">
+                        <input type="checkbox" id="maxUploadsPerTorrentCheckbox">
                         <label id="maxUploadsPerTorrentLabel" for="maxUploadsPerTorrentCheckbox">QBT_TR_HTML(Maximum number of upload slots per torrent:)QBT_TR[CONTEXT=OptionsDialog]</label>
                     </td>
                     <td><input type="text" id="maxUploadsPerTorrentValue" aria-labelledby="maxUploadsPerTorrentLabel" style="width: 6em;"></td>
@@ -558,7 +558,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
 
     <fieldset class="settings" id="fieldsetI2p">
         <legend>
-            <input type="checkbox" id="i2pEnabledCheckbox" onclick="qBittorrent.Preferences.updateI2PSettingsEnabled();">
+            <input type="checkbox" id="i2pEnabledCheckbox">
             <label for="i2pEnabledCheckbox">QBT_TR_HTML(I2P (Experimental))QBT_TR[CONTEXT=OptionsDialog]</label>
         </legend>
         <table>
@@ -574,7 +574,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
                         <label for="i2pPort">QBT_TR_HTML(Port:)QBT_TR[CONTEXT=OptionsDialog]</label>
                     </td>
                     <td>
-                        <input type="number" id="i2pPort" min="0" max="65535" onchange="qBittorrent.Preferences.numberInputLimiter(this);" style="width: 6em;">
+                        <input type="number" id="i2pPort" min="0" max="65535" style="width: 6em;">
                     </td>
                 </tr>
             </tbody>
@@ -598,7 +598,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
                         <label for="peer_proxy_type_select">QBT_TR_HTML(Type:)QBT_TR[CONTEXT=OptionsDialog]</label>
                     </td>
                     <td>
-                        <select id="peer_proxy_type_select" onchange="qBittorrent.Preferences.updatePeerProxySettings();">
+                        <select id="peer_proxy_type_select">
                             <option value="None">QBT_TR_HTML((None))QBT_TR[CONTEXT=OptionsDialog]</option>
                             <option value="SOCKS4">QBT_TR_HTML(SOCKS4)QBT_TR[CONTEXT=OptionsDialog]</option>
                             <option value="SOCKS5">QBT_TR_HTML(SOCKS5)QBT_TR[CONTEXT=OptionsDialog]</option>
@@ -628,7 +628,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
 
         <fieldset class="settings">
             <legend>
-                <input type="checkbox" id="peer_proxy_auth_checkbox" onclick="qBittorrent.Preferences.updatePeerProxyAuthSettings();">
+                <input type="checkbox" id="peer_proxy_auth_checkbox">
                 <label for="peer_proxy_auth_checkbox">QBT_TR_HTML(Authentication)QBT_TR[CONTEXT=OptionsDialog]</label>
             </legend>
             <table>
@@ -658,7 +658,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
 
         <fieldset class="settings">
             <legend>
-                <input type="checkbox" id="proxy_bittorrent_checkbox" onclick="qBittorrent.Preferences.updatePeerProxySettings();">
+                <input type="checkbox" id="proxy_bittorrent_checkbox">
                 <label for="proxy_bittorrent_checkbox">QBT_TR_HTML(Use proxy for BitTorrent purposes)QBT_TR[CONTEXT=OptionsDialog]</label>
             </legend>
             <div class="formRow">
@@ -681,7 +681,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
             <label>QBT_TR_HTML(IP Filtering)QBT_TR[CONTEXT=OptionsDialog]</label>
         </legend>
         <div class="formRow">
-            <input type="checkbox" id="ipfilter_text_checkbox" onclick="qBittorrent.Preferences.updateFilterSettings();">
+            <input type="checkbox" id="ipfilter_text_checkbox">
             <label id="ipfilterTextLabel" for="ipfilter_text_checkbox">QBT_TR_HTML(Filter path (.dat, .p2p, .p2b):)QBT_TR[CONTEXT=OptionsDialog]</label>
             <input type="text" id="ipfilter_text" aria-labelledby="ipfilterTextLabel">
         </div>
@@ -740,7 +740,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
 
         <fieldset class="settings">
             <legend>
-                <input type="checkbox" id="limitSchedulingCheckbox" onclick="qBittorrent.Preferences.updateSchedulingEnabled();">
+                <input type="checkbox" id="limitSchedulingCheckbox">
                 <label for="limitSchedulingCheckbox">QBT_TR_HTML(Schedule the use of alternative rate limits)QBT_TR[CONTEXT=OptionsDialog]</label>
             </legend>
             <table>
@@ -826,7 +826,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
 
     <fieldset class="settings">
         <legend>
-            <input type="checkbox" id="queueingCheckbox" onclick="qBittorrent.Preferences.updateQueueingSystem();">
+            <input type="checkbox" id="queueingCheckbox">
             <label for="queueingCheckbox">QBT_TR_HTML(Torrent Queueing)QBT_TR[CONTEXT=OptionsDialog]</label>
         </legend>
         <table>
@@ -859,7 +859,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
         </table>
         <fieldset class="settings">
             <legend>
-                <input type="checkbox" id="dontCountSlowTorrentsCheckbox" onclick="qBittorrent.Preferences.updateSlowTorrentsSettings();">
+                <input type="checkbox" id="dontCountSlowTorrentsCheckbox">
                 <label for="dontCountSlowTorrentsCheckbox">QBT_TR_HTML(Do not count slow torrents in these limits)QBT_TR[CONTEXT=OptionsDialog]</label>
             </legend>
             <table>
@@ -899,7 +899,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
             <tbody>
                 <tr>
                     <td>
-                        <input type="checkbox" id="maxRatioCheckbox" onclick="qBittorrent.Preferences.updateMaxRatioTimeEnabled();">
+                        <input type="checkbox" id="maxRatioCheckbox">
                         <label id="maxRatioLabel" for="maxRatioCheckbox">QBT_TR_HTML(When ratio reaches)QBT_TR[CONTEXT=OptionsDialog]</label>
                     </td>
                     <td>
@@ -908,7 +908,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
                 </tr>
                 <tr>
                     <td>
-                        <input type="checkbox" id="maxSeedingTimeCheckbox" onclick="qBittorrent.Preferences.updateMaxRatioTimeEnabled();">
+                        <input type="checkbox" id="maxSeedingTimeCheckbox">
                         <label id="maxSeedingTimeLabel" for="maxSeedingTimeCheckbox">QBT_TR_HTML(When total seeding time reaches)QBT_TR[CONTEXT=OptionsDialog]</label>
                     </td>
                     <td>
@@ -917,7 +917,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
                 </tr>
                 <tr>
                     <td>
-                        <input type="checkbox" id="maxInactiveSeedingTimeCheckbox" onclick="qBittorrent.Preferences.updateMaxRatioTimeEnabled();">
+                        <input type="checkbox" id="maxInactiveSeedingTimeCheckbox">
                         <label id="maxInactiveSeedingTimeLabel" for="maxInactiveSeedingTimeCheckbox">QBT_TR_HTML(When inactive seeding time reaches)QBT_TR[CONTEXT=OptionsDialog]</label>
                     </td>
                     <td>
@@ -949,7 +949,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
 
     <fieldset class="settings">
         <legend>
-            <input type="checkbox" id="add_trackers_checkbox" onclick="qBittorrent.Preferences.updateAddTrackersEnabled();">
+            <input type="checkbox" id="add_trackers_checkbox">
             <label id="addTrackersLabel" for="add_trackers_checkbox">QBT_TR_HTML(Automatically append these trackers to new downloads:)QBT_TR[CONTEXT=OptionsDialog]</label>
         </legend>
         <textarea id="add_trackers_textarea" rows="5" cols="70" aria-labelledby="addTrackersLabel"></textarea>
@@ -957,7 +957,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
 
     <fieldset class="settings">
         <legend>
-            <input type="checkbox" id="addTrackersFromURLCheckbox" onclick="qBittorrent.Preferences.updateAddTrackersFromURLEnabled();">
+            <input type="checkbox" id="addTrackersFromURLCheckbox">
             <label for="addTrackersFromURLCheckbox">QBT_TR_HTML(Automatically append trackers from URL to new downloads:)QBT_TR[CONTEXT=OptionsDialog]</label>
         </legend>
         <div class="formRow">
@@ -1016,7 +1016,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
             <input type="checkbox" id="enable_auto_downloading_rss_torrents_checkbox">
             <label for="enable_auto_downloading_rss_torrents_checkbox">QBT_TR_HTML(Enable auto downloading of RSS torrents)QBT_TR[CONTEXT=OptionsDialog]</label>
         </div>
-        <button type="button" style="margin: 0 1em; width: calc(100% - 2.2em)" onclick="openRssDownloader();">QBT_TR_HTML(Edit auto downloading rules...)QBT_TR[CONTEXT=OptionsDialog]</button>
+        <button type="button" style="margin: 0 1em; width: calc(100% - 2.2em)" id="editRssRulesButton">QBT_TR_HTML(Edit auto downloading rules...)QBT_TR[CONTEXT=OptionsDialog]</button>
     </fieldset>
 
     <fieldset class="settings">
@@ -1054,7 +1054,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
         </div>
         <fieldset class="settings">
             <legend>
-                <input type="checkbox" id="use_https_checkbox" onclick="qBittorrent.Preferences.updateHttpsSettings();">
+                <input type="checkbox" id="use_https_checkbox">
                 <label for="use_https_checkbox">QBT_TR_HTML(Use HTTPS instead of HTTP)QBT_TR[CONTEXT=OptionsDialog]</label>
             </legend>
             <table>
@@ -1141,7 +1141,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
                 <label for="bypass_local_auth_checkbox">QBT_TR_HTML(Bypass authentication for clients on localhost)QBT_TR[CONTEXT=OptionsDialog]</label>
             </div>
             <div class="formRow">
-                <input type="checkbox" id="bypass_auth_subnet_whitelist_checkbox" onclick="qBittorrent.Preferences.updateBypasssAuthSettings();">
+                <input type="checkbox" id="bypass_auth_subnet_whitelist_checkbox">
                 <label id="bypassAuthSubnetWhitelistLabel" for="bypass_auth_subnet_whitelist_checkbox">QBT_TR_HTML(Bypass authentication for clients in whitelisted IP subnets)QBT_TR[CONTEXT=OptionsDialog]</label>
             </div>
             <div class="formRow" style="padding-left: 30px; padding-top: 5px;">
@@ -1174,7 +1174,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
         </fieldset>
 
         <fieldset class="settings">
-            <legend><input type="checkbox" id="use_alt_webui_checkbox" onclick="qBittorrent.Preferences.updateAlternativeWebUISettings();">
+            <legend><input type="checkbox" id="use_alt_webui_checkbox">
                 <label for="use_alt_webui_checkbox">QBT_TR_HTML(Use alternative WebUI)QBT_TR[CONTEXT=OptionsDialog]</label>
             </legend>
             <div class="formRow">
@@ -1203,7 +1203,7 @@ QBT_TR_HTML((best choice if supported))QBT_TR[CONTEXT=OptionsDialog] QBT_TR_HTML
 
             <fieldset class="settings">
                 <legend>
-                    <input type="checkbox" id="host_header_validation_checkbox" onclick="qBittorrent.Preferences.updateHostHeaderValidationSettings();">
+                    <input type="checkbox" id="host_header_validation_checkbox">
                     <label for="host_header_validation_checkbox">QBT_TR_HTML(Enable Host header validation)QBT_TR[CONTEXT=OptionsDialog]</label>
                 </legend>
                 <table>
@@ -1227,7 +1227,7 @@ Use ';' to split multiple entries. Can use wildcard '*'.)QBT_TR[CONTEXT=OptionsD
 
         <fieldset class="settings">
             <legend>
-                <input type="checkbox" id="webUIUseCustomHTTPHeadersCheckbox" onclick="qBittorrent.Preferences.updateWebUICustomHTTPHeadersSettings();">
+                <input type="checkbox" id="webUIUseCustomHTTPHeadersCheckbox">
                 <label id="webUIUseCustomHTTPHeadersLabel" for="webUIUseCustomHTTPHeadersCheckbox">QBT_TR_HTML(Add custom HTTP headers)QBT_TR[CONTEXT=OptionsDialog]</label>
             </legend>
             <textarea id="webUICustomHTTPHeadersTextarea" placeholder="QBT_TR_HTML(Header: value pairs, one per line)QBT_TR[CONTEXT=OptionsDialog]" aria-labelledby="webUIUseCustomHTTPHeadersLabel" style="width: 90%;"></textarea>
@@ -1235,7 +1235,7 @@ Use ';' to split multiple entries. Can use wildcard '*'.)QBT_TR[CONTEXT=OptionsD
 
         <fieldset class="settings">
             <legend>
-                <input type="checkbox" id="webUIReverseProxySupportCheckbox" onclick="qBittorrent.Preferences.updateWebUIReverseProxySettings();">
+                <input type="checkbox" id="webUIReverseProxySupportCheckbox">
                 <label for="webUIReverseProxySupportCheckbox">QBT_TR_HTML(Enable reverse proxy support)QBT_TR[CONTEXT=OptionsDialog]</label>
             </legend>
             <div class="formRow">
@@ -1251,14 +1251,14 @@ Use ';' to split multiple entries. Can use wildcard '*'.)QBT_TR[CONTEXT=OptionsD
 
     <fieldset class="settings">
         <legend>
-            <input type="checkbox" id="use_dyndns_checkbox" onclick="qBittorrent.Preferences.updateDynDnsSettings();">
+            <input type="checkbox" id="use_dyndns_checkbox">
             <label id="UseDyndnsLabel" for="use_dyndns_checkbox">QBT_TR_HTML(Update my dynamic domain name)QBT_TR[CONTEXT=OptionsDialog]</label>
         </legend>
         <select id="dyndns_select" aria-labelledby="UseDyndnsLabel">
             <option value="0">DynDNS</option>
             <option value="1">NO-IP</option>
         </select>
-        <input type="button" value="QBT_TR_HTML(Register)QBT_TR[CONTEXT=OptionsDialog]" onclick="qBittorrent.Preferences.registerDynDns();">
+        <input type="button" value="QBT_TR_HTML(Register)QBT_TR[CONTEXT=OptionsDialog]" id="registerDynDnsButton">
         <table style="margin-top: 10px;">
             <tbody>
                 <tr>
@@ -1946,7 +1946,7 @@ Use ';' to split multiple entries. Can use wildcard '*'.)QBT_TR[CONTEXT=OptionsD
                         <label for="i2pInboundQuantity">QBT_TR_HTML(I2P inbound quantity:)QBT_TR[CONTEXT=OptionsDialog]&nbsp;<a href="https://www.libtorrent.org/reference-Settings.html#i2p_inbound_quantity" target="_blank">(?)</a></label>
                     </td>
                     <td>
-                        <input id="i2pInboundQuantity" type="number" min="1" max="16" onchange="qBittorrent.Preferences.numberInputLimiter(this);" style="width: 15em;">
+                        <input id="i2pInboundQuantity" type="number" min="1" max="16" style="width: 15em;">
                     </td>
                 </tr>
                 <tr id="rowI2pOutboundQuantity">
@@ -1954,7 +1954,7 @@ Use ';' to split multiple entries. Can use wildcard '*'.)QBT_TR[CONTEXT=OptionsD
                         <label for="i2pOutboundQuantity">QBT_TR_HTML(I2P outbound quantity:)QBT_TR[CONTEXT=OptionsDialog]&nbsp;<a href="https://www.libtorrent.org/reference-Settings.html#i2p_outbound_quantity" target="_blank">(?)</a></label>
                     </td>
                     <td>
-                        <input id="i2pOutboundQuantity" type="number" min="1" max="16" onchange="qBittorrent.Preferences.numberInputLimiter(this);" style="width: 15em;">
+                        <input id="i2pOutboundQuantity" type="number" min="1" max="16" style="width: 15em;">
                     </td>
                 </tr>
                 <tr id="rowI2pInboundLength">
@@ -1962,7 +1962,7 @@ Use ';' to split multiple entries. Can use wildcard '*'.)QBT_TR[CONTEXT=OptionsD
                         <label for="i2pInboundLength">QBT_TR_HTML(I2P inbound length:)QBT_TR[CONTEXT=OptionsDialog]&nbsp;<a href="https://www.libtorrent.org/reference-Settings.html#i2p_inbound_length" target="_blank">(?)</a></label>
                     </td>
                     <td>
-                        <input id="i2pInboundLength" type="number" min="0" max="7" onchange="qBittorrent.Preferences.numberInputLimiter(this);" style="width: 15em;">
+                        <input id="i2pInboundLength" type="number" min="0" max="7" style="width: 15em;">
                     </td>
                 </tr>
                 <tr id="rowI2pOutboundLength">
@@ -1970,7 +1970,7 @@ Use ';' to split multiple entries. Can use wildcard '*'.)QBT_TR[CONTEXT=OptionsD
                         <label for="i2pOutboundLength">QBT_TR_HTML(I2P outbound length:)QBT_TR[CONTEXT=OptionsDialog]&nbsp;<a href="https://www.libtorrent.org/reference-Settings.html#i2p_outbound_length" target="_blank">(?)</a></label>
                     </td>
                     <td>
-                        <input id="i2pOutboundLength" type="number" min="0" max="7" onchange="qBittorrent.Preferences.numberInputLimiter(this);" style="width: 15em;">
+                        <input id="i2pOutboundLength" type="number" min="0" max="7" style="width: 15em;">
                     </td>
                 </tr>
                 <tr id="rowI2pInboundLengthVariance">
@@ -1978,7 +1978,7 @@ Use ';' to split multiple entries. Can use wildcard '*'.)QBT_TR[CONTEXT=OptionsD
                         <label for="i2pInboundLengthVariance">QBT_TR_HTML(I2P inbound length variance:)QBT_TR[CONTEXT=OptionsDialog]&nbsp;<a href="https://www.libtorrent.org/reference-Settings.html#i2p_inbound_length_variance" target="_blank">(?)</a></label>
                     </td>
                     <td>
-                        <input id="i2pInboundLengthVariance" type="number" min="-7" max="7" onchange="qBittorrent.Preferences.numberInputLimiter(this);" style="width: 15em;">
+                        <input id="i2pInboundLengthVariance" type="number" min="-7" max="7" style="width: 15em;">
                     </td>
                 </tr>
                 <tr id="rowI2pOutboundLengthVariance">
@@ -1986,7 +1986,7 @@ Use ';' to split multiple entries. Can use wildcard '*'.)QBT_TR[CONTEXT=OptionsD
                         <label for="i2pOutboundLengthVariance">QBT_TR_HTML(I2P outbound length variance:)QBT_TR[CONTEXT=OptionsDialog]&nbsp;<a href="https://www.libtorrent.org/reference-Settings.html#i2p_outbound_length_variance" target="_blank">(?)</a></label>
                     </td>
                     <td>
-                        <input id="i2pOutboundLengthVariance" type="number" min="-7" max="7" onchange="qBittorrent.Preferences.numberInputLimiter(this);" style="width: 15em;">
+                        <input id="i2pOutboundLengthVariance" type="number" min="-7" max="7" style="width: 15em;">
                     </td>
                 </tr>
             </tbody>
@@ -2238,7 +2238,7 @@ Use ';' to split multiple entries. Can use wildcard '*'.)QBT_TR[CONTEXT=OptionsD
 
                 new MochaUI.Window({
                     id: "testEmailNotificationDialog",
-                    icon: "images/qbittorrent-tray.svg",
+                    icon: "images/space-panel.png?v=${CACHEID}",
                     title: "QBT_TR_JS(Notification)QBT_TR[CONTEXT=OptionsDialog]",
                     loadMethod: "html",
                     closeAfter: duration,
@@ -2527,6 +2527,7 @@ Use ';' to split multiple entries. Can use wildcard '*'.)QBT_TR[CONTEXT=OptionsD
 
         const updateColoSchemeSelect = (colorScheme) => {
             const combobox = document.getElementById("colorSchemeSelect");
+            combobox.disabled = document.documentElement.dataset.design === "black";
             if (colorScheme === "light")
                 combobox.options[1].selected = true;
             else if (colorScheme === "dark")
@@ -3618,6 +3619,56 @@ Use ';' to split multiple entries. Can use wildcard '*'.)QBT_TR[CONTEXT=OptionsD
         };
 
         const setup = () => {
+            document.getElementById("storeSearchJobs").addEventListener("click", (_event) => updateStoreSearchJobsEnabled());
+            document.getElementById("filelog_checkbox").addEventListener("click", (_event) => updateFileLogEnabled());
+            document.getElementById("filelog_backup_checkbox").addEventListener("click", (_event) => updateFileLogBackupEnabled());
+            document.getElementById("filelog_max_size_input").addEventListener("change", (event) => numberInputLimiter(event.currentTarget));
+            document.getElementById("filelog_delete_old_checkbox").addEventListener("click", (_event) => updateFileLogDeleteEnabled());
+            document.getElementById("filelog_age_input").addEventListener("change", (event) => numberInputLimiter(event.currentTarget));
+            document.getElementById("torrentBackupDirCheckbox").addEventListener("click", (_event) => updateTorrentBackupControls());
+            document.getElementById("torrentBackupFinishedDirCheckbox").addEventListener("click", (_event) => updateFinishedTorrentBackupControls());
+            document.getElementById("temppath_checkbox").addEventListener("click", (_event) => updateTempDirEnabled());
+            document.getElementById("excludedFileNamesCheckbox").addEventListener("click", (_event) => updateExcludedFileNamesEnabled());
+            document.getElementById("mail_notification_checkbox").addEventListener("click", (_event) => updateMailNotification());
+            document.getElementById("mail_auth_checkbox").addEventListener("click", (_event) => updateMailAuthSettings());
+            document.getElementById("mail_test_button").addEventListener("click", (_event) => sendTestEmail());
+            document.getElementById("autorunOnTorrentAddedCheckbox").addEventListener("click", (_event) => updateAutoRunOnTorrentAdded());
+            document.getElementById("autorun_checkbox").addEventListener("click", (_event) => updateAutoRun());
+            document.getElementById("randomPortButton").addEventListener("click", (_event) => generateRandomPort());
+            document.getElementById("maxConnectionsCheckbox").addEventListener("click", (_event) => updateMaxConnecEnabled());
+            document.getElementById("maxConnectionsPerTorrentCheckbox").addEventListener("click", (_event) => updateMaxConnecPerTorrentEnabled());
+            document.getElementById("maxUploadsCheckbox").addEventListener("click", (_event) => updateMaxUploadsEnabled());
+            document.getElementById("maxUploadsPerTorrentCheckbox").addEventListener("click", (_event) => updateMaxUploadsPerTorrentEnabled());
+            document.getElementById("i2pEnabledCheckbox").addEventListener("click", (_event) => updateI2PSettingsEnabled());
+            document.getElementById("i2pPort").addEventListener("change", (event) => numberInputLimiter(event.currentTarget));
+            document.getElementById("peer_proxy_type_select").addEventListener("change", (_event) => updatePeerProxySettings());
+            document.getElementById("peer_proxy_auth_checkbox").addEventListener("click", (_event) => updatePeerProxyAuthSettings());
+            document.getElementById("proxy_bittorrent_checkbox").addEventListener("click", (_event) => updatePeerProxySettings());
+            document.getElementById("ipfilter_text_checkbox").addEventListener("click", (_event) => updateFilterSettings());
+            document.getElementById("limitSchedulingCheckbox").addEventListener("click", (_event) => updateSchedulingEnabled());
+            document.getElementById("queueingCheckbox").addEventListener("click", (_event) => updateQueueingSystem());
+            document.getElementById("dontCountSlowTorrentsCheckbox").addEventListener("click", (_event) => updateSlowTorrentsSettings());
+            document.getElementById("maxRatioCheckbox").addEventListener("click", (_event) => updateMaxRatioTimeEnabled());
+            document.getElementById("maxSeedingTimeCheckbox").addEventListener("click", (_event) => updateMaxRatioTimeEnabled());
+            document.getElementById("maxInactiveSeedingTimeCheckbox").addEventListener("click", (_event) => updateMaxRatioTimeEnabled());
+            document.getElementById("add_trackers_checkbox").addEventListener("click", (_event) => updateAddTrackersEnabled());
+            document.getElementById("addTrackersFromURLCheckbox").addEventListener("click", (_event) => updateAddTrackersFromURLEnabled());
+            document.getElementById("editRssRulesButton").addEventListener("click", (_event) => openRssDownloader());
+            document.getElementById("use_https_checkbox").addEventListener("click", (_event) => updateHttpsSettings());
+            document.getElementById("bypass_auth_subnet_whitelist_checkbox").addEventListener("click", (_event) => updateBypasssAuthSettings());
+            document.getElementById("use_alt_webui_checkbox").addEventListener("click", (_event) => updateAlternativeWebUISettings());
+            document.getElementById("host_header_validation_checkbox").addEventListener("click", (_event) => updateHostHeaderValidationSettings());
+            document.getElementById("webUIUseCustomHTTPHeadersCheckbox").addEventListener("click", (_event) => updateWebUICustomHTTPHeadersSettings());
+            document.getElementById("webUIReverseProxySupportCheckbox").addEventListener("click", (_event) => updateWebUIReverseProxySettings());
+            document.getElementById("use_dyndns_checkbox").addEventListener("click", (_event) => updateDynDnsSettings());
+            document.getElementById("registerDynDnsButton").addEventListener("click", (_event) => registerDynDns());
+            document.getElementById("i2pInboundQuantity").addEventListener("change", (event) => numberInputLimiter(event.currentTarget));
+            document.getElementById("i2pOutboundQuantity").addEventListener("change", (event) => numberInputLimiter(event.currentTarget));
+            document.getElementById("i2pInboundLength").addEventListener("change", (event) => numberInputLimiter(event.currentTarget));
+            document.getElementById("i2pOutboundLength").addEventListener("change", (event) => numberInputLimiter(event.currentTarget));
+            document.getElementById("i2pInboundLengthVariance").addEventListener("change", (event) => numberInputLimiter(event.currentTarget));
+            document.getElementById("i2pOutboundLengthVariance").addEventListener("change", (event) => numberInputLimiter(event.currentTarget));
+
             watchedFoldersTable = new HtmlTable(document.getElementById("watched_folders_tab"));
 
             const buildInfo = window.qBittorrent.Cache.buildInfo.get();
@@ -3670,8 +3721,8 @@ Use ';' to split multiple entries. Can use wildcard '*'.)QBT_TR[CONTEXT=OptionsD
 
             document.getElementById("deleteTorrentFileAfterCheckbox").addEventListener("change", (e) => { updateDeleteCancelledTorrentEnabled(); });
 
-            document.getElementById("dashboardSavePreferences").addEventListener("click", applyPreferences);
-            document.getElementById("dashboardCancelPreferences").addEventListener("click", () => {
+            document.getElementById("dashboardSavePreferences").addEventListener("click", (_event) => applyPreferences());
+            document.getElementById("dashboardCancelPreferences").addEventListener("click", (_event) => {
                 window.qBittorrent.Client.closeWindow(document.getElementById("preferencesPage"));
             });
             loadPreferences();

@@ -89,15 +89,15 @@
     <div id="logTopBar">
         <div id="logFilterBar">
             <label for="logLevelSelect">QBT_TR_HTML(Log Levels:)QBT_TR[CONTEXT=ExecutionLogWidget]</label>
-            <select multiple size="1" id="logLevelSelect" class="logLevelSelect" onchange="window.qBittorrent.Log.logLevelChanged()">
+            <select multiple size="1" id="logLevelSelect" class="logLevelSelect">
                 <option value="1">QBT_TR_HTML(Normal Messages)QBT_TR[CONTEXT=ExecutionLogWidget]</option>
                 <option value="2">QBT_TR_HTML(Information Messages)QBT_TR[CONTEXT=ExecutionLogWidget]</option>
                 <option value="4">QBT_TR_HTML(Warning Messages)QBT_TR[CONTEXT=ExecutionLogWidget]</option>
                 <option value="8">QBT_TR_HTML(Critical Messages)QBT_TR[CONTEXT=ExecutionLogWidget]</option>
             </select>
 
-            <input type="search" id="filterTextInput" oninput="window.qBittorrent.Log.filterTextChanged()" placeholder="QBT_TR_HTML(Filter logs)QBT_TR[CONTEXT=ExecutionLogWidget]" aria-label="QBT_TR_HTML(Filter logs)QBT_TR[CONTEXT=ExecutionLogWidget]" autocomplete="off" autocorrect="off" autocapitalize="none">
-            <button type="button" title="Clear input" onclick="javascript:document.getElementById('filterTextInput').value='';window.qBittorrent.Log.filterTextChanged();">QBT_TR_HTML(Clear)QBT_TR[CONTEXT=ExecutionLogWidget]</button>
+            <input type="search" id="filterTextInput" placeholder="QBT_TR_HTML(Filter logs)QBT_TR[CONTEXT=ExecutionLogWidget]" aria-label="QBT_TR_HTML(Filter logs)QBT_TR[CONTEXT=ExecutionLogWidget]" autocomplete="off" autocorrect="off" autocapitalize="none">
+            <button type="button" title="Clear input" id="clearLogFilterButton">QBT_TR_HTML(Clear)QBT_TR[CONTEXT=ExecutionLogWidget]</button>
         </div>
 
         <div id="logFilterSummary">
@@ -182,6 +182,13 @@
         let selectedLogLevels = window.qBittorrent.ClientData.get("qbt_selected_log_levels") ?? ["1", "2", "4", "8"];
 
         const init = () => {
+            document.getElementById("logLevelSelect").addEventListener("change", (_event) => logLevelChanged());
+            document.getElementById("filterTextInput").addEventListener("input", (_event) => filterTextChanged());
+            document.getElementById("clearLogFilterButton").addEventListener("click", (_event) => {
+                document.getElementById("filterTextInput").value = "";
+                filterTextChanged();
+            });
+
             for (const option of document.getElementById("logLevelSelect").options)
                 option.toggleAttribute("selected", selectedLogLevels.includes(option.value));
 

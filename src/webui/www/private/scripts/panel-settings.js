@@ -57,6 +57,7 @@ window.qBittorrent ??= {};
         for (const [id, title] of options)
             add(control, "option", title).value = id;
         control.value = value;
+        return control;
     };
     const number = (key, label, min, max) => {
         const input = field(`${label} (${min}–${max})`, key);
@@ -82,14 +83,22 @@ window.qBittorrent ??= {};
             return;
         }
         if (group === "appearance") {
-            select(text("Design", "Дизайн"), "panel_design", [
+            const design = select(text("Design", "Дизайн"), "panel_design", [
                 ["classic", text("Classic", "Классический")],
                 ["forest", text("Forest", "Лес")],
-                ["ink", text("Ink", "Чернила")]
+                ["ink", text("Ink", "Чернила")],
+                ["black", text("Black", "Чёрный")]
             ], client.get("panel_design") ?? "classic");
-            select(text("Color scheme", "Цветовая схема"), "color_scheme", [
+            const scheme = select(text("Color scheme", "Цветовая схема"), "color_scheme", [
                 ["system", text("System", "Системная")], ["light", text("Light", "Светлая")], ["dark", text("Dark", "Тёмная")]
             ], client.get("color_scheme") ?? "system");
+            const hint = add(content, "p", text("Black always uses dark mode. Your color scheme is saved for other designs.", "В чёрном оформлении всегда используется тёмная схема. Для других оформлений ваш выбор сохранится."));
+            const updateScheme = () => {
+                scheme.disabled = design.value === "black";
+                hint.hidden = !scheme.disabled;
+            };
+            design.addEventListener("change", (_event) => updateScheme());
+            updateScheme();
             return;
         }
         if (group === "transfers") {
@@ -150,7 +159,10 @@ window.qBittorrent ??= {};
                 localStorage.setItem("panel_start_view", data.start_view);
             }
             else if (active === "appearance") {
-                await client.set({ panel_design: data.panel_design, color_scheme: (data.color_scheme === "system") ? null : data.color_scheme });
+                const appearance = { panel_design: data.panel_design };
+                if (data.panel_design !== "black")
+                    appearance.color_scheme = (data.color_scheme === "system") ? null : data.color_scheme;
+                await client.set(appearance);
                 window.qBittorrent.ColorScheme.update();
             }
             else if (active === "transfers") {

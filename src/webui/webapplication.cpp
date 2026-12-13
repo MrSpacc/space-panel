@@ -77,6 +77,7 @@
 #include "monitoring.h"
 #include "panelsettings.h"
 #include "requestorigin.h"
+#include "scriptpolicy.h"
 #include "searchjobmanager.h"
 #include "securityguard.h"
 #include "sitemanager.h"
@@ -568,7 +569,7 @@ void WebApplication::configure()
     const QString contentSecurityPolicy =
         (m_isAltUIUsed
             ? QString()
-            : u"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self' 'unsafe-inline'; object-src 'none'; form-action 'self'; frame-src 'self' blob:;"_s)
+            : u"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'; script-src-attr 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; frame-src 'self' blob:;"_s)
         + (isClickjackingProtectionEnabled ? u" frame-ancestors 'self';"_s : QString())
         + (m_isHttpsEnabled ? u" upgrade-insecure-requests;"_s : QString());
     if (!contentSecurityPolicy.isEmpty())
@@ -643,11 +644,43 @@ void WebApplication::declarePublicAPI(const QString &apiPath)
     m_publicAPIs << apiPath;
 }
 
+QString WebApplication::viewScriptHashes() const
+{
+    // These fragments run in the authenticated main document. Compute the
+    // hashes from the same translated resources served to its XHR loader.
+    const QDir views(u":/www/private/views"_s);
+    QStringList files = views.entryList({u"*.html"_s}, QDir::Files, QDir::Name);
+    files.append(u"../rename_files.html"_s);
+    QString hashes;
+    for (const QString &file : files)
+    {
+        const Path path(QDir::cleanPath(views.filePath(file)));
+        const auto data = Utils::IO::readFile(path, MAX_ALLOWED_FILESIZE);
+        if (!data)
+            continue;
+
+        QString html = QString::fromUtf8(data.value());
+        translateDocument(html);
+        hashes += ScriptPolicy::hashes(html, true);
+    }
+    return hashes;
+}
+
 void WebApplication::sendFile(const Path &path, const Http::HeaderMap &commonHeaders, Http::ResponseWriter &responseWriter)
 {
     const QDateTime lastModified = Utils::Fs::lastModified(path);
 
     Http::Response response {.status = {.code = 200}, .headers = commonHeaders};
+
+    const auto applyScriptHashes = [&response](const QString &hashes)
+    {
+        if (hashes.isEmpty())
+            return;
+
+        auto policy = response.headers.find(Http::HEADER_CONTENT_SECURITY_POLICY);
+        if (policy != response.headers.end())
+            policy.value().replace(u"script-src 'self';"_s, u"script-src 'self'"_s + hashes + u';');
+    };
 
     // find translated file in cache
     if (const auto it = m_translatedFiles.constFind(path);
@@ -655,6 +688,7 @@ void WebApplication::sendFile(const Path &path, const Http::HeaderMap &commonHea
     {
         response.headers.insert(Http::HEADER_CONTENT_TYPE, it->mimeType);
         response.headers.insert(Http::HEADER_CACHE_CONTROL, getCachingInterval(it->mimeType));
+        applyScriptHashes(it->scriptHashes);
         response.content = it->data;
         responseWriter.setResponse(response);
         return;
@@ -701,7 +735,15 @@ void WebApplication::sendFile(const Path &path, const Http::HeaderMap &commonHea
             dataStr.replace(u"${LANGUAGE_OPTIONS}"_s, createLanguagesOptionsHtml());
 
         data = dataStr.toUtf8();
-        m_translatedFiles[path] = {data, mimeType.name(), lastModified}; // caching translated file
+        QString hashes;
+        if (!m_isAltUIUsed && mimeType.inherits(u"text/html"_s))
+        {
+            hashes = ScriptPolicy::hashes(dataStr, false);
+            if (path == Path(u":/www/private/index.html"_s))
+                hashes += viewScriptHashes();
+            applyScriptHashes(hashes);
+        }
+        m_translatedFiles[path] = {data, mimeType.name(), lastModified, hashes}; // caching translated file
     }
 
     response.headers.insert(Http::HEADER_CONTENT_TYPE, mimeType.name());
