@@ -41,3 +41,54 @@ src/icons/skin/build-icons/icons/*.png
 
 # CMake build directory
 build/
+
+# Local profiles, downloads and administrative state
+/.qbt-preview*/
+/.space-panel*/
+/profile/
+/downloads/
+/backups/
+/secrets/
+/certs/
+BT_backup/
+qBittorrent.conf
+qBittorrent-data.conf
+qBittorrent-resume.db*
+web_clientdata.json
+*.fastresume
+*.torrent
+*.!qB
+*.log.*
+*.pid
+*.bak
+
+# Local credentials and TLS material
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+.netrc
+.npmrc
+!/src/webui/www/.npmrc
+.git-credentials
+*.bundle
+
+# Local planning, tools and out-of-tree builds
+/plans/
+/.taste-skill/
+/.idea/
+/.cache/
+/build-*/
+/cmake-build-*/
+/CMakeFiles/
+/CMakeCache.txt
+/compile_commands.json
+CMakeUserPresets.json
+node_modules/
+__pycache__/
+*.pyc
