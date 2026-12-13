@@ -1,60 +1,183 @@
-# qBittorrent - A BitTorrent client in Qt
+<p align="center">
+  <img src="src/webui/www/public/images/space-panel-banner.png" width="520" alt="space-panel">
+</p>
 
-[![GitHub Actions CI Status](https://github.com/qbittorrent/qBittorrent/actions/workflows/ci_ubuntu.yaml/badge.svg)](https://github.com/qbittorrent/qBittorrent/actions)
-
-qBittorrent is a [BitTorrent] client programmed in C++ / Qt that uses
-[libtorrent] (sometimes called libtorrent-rasterbar) by Arvid Norberg.
-
-It aims to be a good alternative to all other BitTorrent clients
-out there. qBittorrent is fast, stable and provides Unicode
-support as well as many features.
-
-The free [IP to Country Lite database] by [DB-IP] is used for resolving the countries of peers.
-The database is licensed under the [Creative Commons Attribution 4.0 International License].
-
-[BitTorrent]: https://en.wikipedia.org/wiki/BitTorrent
-[Creative Commons Attribution 4.0 International License]: https://creativecommons.org/licenses/by/4.0/
-[DB-IP]: https://db-ip.com/
-[IP to Country Lite database]: https://db-ip.com/db/download/ip-to-country-lite
-[libtorrent]: https://libtorrent.org/
-
-## Installation
-
-Refer to the [INSTALL] file.
-
-[INSTALL]: INSTALL
-
-## License
-
-Refer to the [COPYING] file.
-
-[COPYING]: COPYING
-
-## PGP Public Key
-
-Starting from v3.3.4 all source tarballs and binaries are signed. \
-The key currently used is 4096R/[5B7CC9A2](https://pgp.mit.edu/pks/lookup?op=get&search=0x6E4A2D025B7CC9A2) with fingerprint `D8F3DA77AAC6741053599C136E4A2D025B7CC9A2`. \
-You can also [download it](https://github.com/qbittorrent/qBittorrent/raw/master/5B7CC9A2.asc). \
-**PREVIOUSLY** the following key was used to sign the v3.3.4 source tarballs and v3.3.4 Windows installer **only**: 4096R/[520EC6F6](https://pgp.mit.edu/pks/lookup?op=get&search=0xA1ACCAE4520EC6F6) with fingerprint `F4A5FD201B117B1C2AB590E2A1ACCAE4520EC6F6`.
-
-## Misc
-
-For more information please visit:
-<https://www.qbittorrent.org>
-
-Check out our wiki at:
-<https://wiki.qbittorrent.org>
-
-Use the forum for troubleshooting before reporting bugs:
-<https://forum.qbittorrent.org>
-
-Please report any bug (or feature request) to:
-<https://bugs.qbittorrent.org>
-
-Official IRC channel:
-[#qbittorrent on irc.libera.chat](ircs://irc.libera.chat:6697/qbittorrent)
-
------------------------------------------------------
-
-sledgehammer999 \<<sledgehammer999@qbittorrent.org>\>
 # space-panel
+
+Русскоязычная веб-панель для Linux на базе [qBittorrent](https://github.com/qbittorrent/qBittorrent).
+В одном окне можно проверить нагрузку на сервер, управлять загрузками и сайтами,
+посмотреть события защиты. Интерфейс встроен в `qbittorrent-nox` и работает
+без отдельного сервера приложений, Node.js и Grafana.
+
+[Установка](#install) · [Первый вход](#login) · [Автозапуск](#service) · [Сайты](#sites) · [Обновление](#update)
+
+| Раздел | Возможности |
+| --- | --- |
+| Главная | Сводка по ресурсам, сайтам, событиям и активным торрентам |
+| Сайты | Статические страницы, обратный прокси, управление существующими конфигурациями |
+| Мониторинг | Графики CPU, памяти, дисков, загрузки и отдачи, сетевой трафик за сутки и месяц |
+| Защита | События WebUI, анализ журналов веб-серверов и SSH, временные блокировки |
+| Торренты | Добавление, пауза, раздача, категории и настройки qBittorrent |
+| Оформление | Классический, Лес, Чернила и Чёрный с фоном `#000000` |
+
+<a id="install"></a>
+## Установка одной командой
+
+Для **Arch Linux** и **Debian 13** с установленными Git и sudo. Запускайте
+от обычного пользователя в каталоге, где ещё нет папки `space-panel`.
+На Arch предварительно обновите систему привычным способом.
+
+```bash
+git clone --depth 1 https://github.com/MrSpacc/space-panel.git && cd space-panel && bash install.sh --with-deps
+```
+
+[Установщик](install.sh) запрашивает sudo только для пакетов системы.
+Он собирает версию без графического рабочего стола и Lua-плагинов,
+создаёт отдельный профиль и устанавливает файлы в домашний каталог.
+Системный qBittorrent, его загрузки и конфигурации веб-серверов остаются на месте.
+Caddy, nginx, Apache и Certbot устанавливаются отдельно по необходимости.
+
+Если исходники уже скачаны и [зависимости](INSTALL) установлены,
+достаточно выполнить в корне проекта
+
+```bash
+bash install.sh
+```
+
+По умолчанию сборка идёт в два потока. На сервере с небольшим объёмом
+памяти используйте `JOBS=1 bash install.sh`. Минимальные версии библиотек
+указаны в [CMakeLists.txt](CMakeLists.txt).
+
+<a id="login"></a>
+## Первый вход
+
+1. Запустите панель в терминале и ознакомьтесь с уведомлением qBittorrent.
+
+   ```bash
+   "$HOME/.local/opt/space-panel/space-panel"
+   ```
+
+2. Откройте [http://127.0.0.1:8081](http://127.0.0.1:8081). В новом профиле
+   логин — `admin`. Временный пароль появится в терминале запуска.
+3. В настройках qBittorrent откройте раздел WebUI, задайте постоянный
+   пароль и сохраните его. Проверьте вход в отдельном окне браузера.
+4. В настройках панели выберите стартовый раздел и оформление.
+   Для остановки процесса в терминале нажмите **Ctrl+C**.
+
+**Если панель установлена на удалённом сервере**, выполните на своём компьютере
+следующую команду, заменив `user` и `server.example.org` данными SSH.
+
+```bash
+ssh -N -L 127.0.0.1:18081:127.0.0.1:8081 user@server.example.org
+```
+
+Пока SSH подключён, открывайте [http://127.0.0.1:18081](http://127.0.0.1:18081).
+Новый профиль слушает только `127.0.0.1` и требует авторизацию.
+Для доступа по домену настройте HTTPS на обратном прокси, укажите в WebUI
+доверенный адрес прокси и сохраните локальную привязку порта панели.
+
+| Что | Расположение |
+| --- | --- |
+| Команда запуска | `~/.local/opt/space-panel/space-panel` |
+| Конфигурация | `~/.local/share/space-panel/qBittorrent/config/qBittorrent.conf` |
+| Состояние торрентов и данные панели | `~/.local/share/space-panel/qBittorrent/data/` |
+| Файлы загрузок | Путь из настроек загрузок qBittorrent |
+
+Если порт 8081 занят, запустите панель с параметром `--webui-port=8082`
+и подставьте выбранный порт в адрес браузера и туннель. Для переноса
+существующей установки сначала остановите старый процесс и сделайте
+резервную копию всего профиля. Не запускайте два процесса с одним профилем.
+
+<a id="service"></a>
+## Автозапуск через systemd
+
+После установки постоянного пароля остановите ручной запуск. Следующие
+команды создадут пользовательскую службу и запустят её при входе в систему.
+
+```bash
+mkdir -p "$HOME/.config/systemd/user"
+cat > "$HOME/.config/systemd/user/space-panel.service" <<'UNIT'
+[Unit]
+Description=space-panel
+After=network.target
+
+[Service]
+ExecStart=%h/.local/opt/space-panel/space-panel
+Restart=on-failure
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=default.target
+UNIT
+systemctl --user daemon-reload
+systemctl --user enable --now space-panel
+systemctl --user status space-panel
+```
+
+Для запуска без интерактивного входа администратор может включить
+`sudo loginctl enable-linger "$USER"`. Журнал службы доступен через
+`journalctl --user -u space-panel -n 50`. Перед публикацией логов удалите
+из них пароли и личные данные.
+
+<a id="sites"></a>
+## Сайты, мониторинг и защита
+
+**Новый сайт.** Установите нужный веб-сервер и перезапустите панель.
+Откройте «Сайты» → «Добавить сайт». Для первого теста используйте
+`demo.localhost`, свободные порты `18080` и `18443` и каталог `demo`.
+Для обратного прокси укажите HTTP-сервис, например `http://127.0.0.1:3000`.
+Перед запуском проверьте, что содержимое можно публиковать. Встроенные
+экземпляры веб-серверов могут принимать внешние подключения.
+
+**Существующие сайты.** Чтение системных конфигов выключено по умолчанию.
+Переменная `QBT_SYSTEM_SITES` выбирает движки, а `QBT_PROTECTED_DOMAINS`
+защищает адреса самой панели от изменений. Для записи нужны дополнительные
+права на конфигурацию и перезагрузку службы. Не запускайте всю панель
+от root ради этой функции. Список поддерживаемых блоков, ограничения
+и выпуск сертификатов описаны в [руководстве по сайтам](src/webui/sites.md).
+
+**Мониторинг.** Данные собираются, пока работает WebUI. История нового
+профиля заполняется с момента запуска. [Метрики и API](src/webui/monitoring.md).
+
+**Защита.** Для первого подключения журналов задайте `QBT_GUARD_AUTO=0`
+и проверьте события. Перед включением автоматических блокировок укажите
+доверенные адреса в `QBT_GUARD_TRUSTED`. Системный фильтр nftables
+подключается отдельно. [Источники журналов и настройка](src/webui/security.md).
+
+<a id="update"></a>
+## Обновление
+
+В каталоге исходников выполните
+
+```bash
+git pull --ff-only && bash install.sh
+```
+
+Перезапустите процесс вручную или выполните `systemctl --user restart space-panel`.
+Установщик сохраняет существующий конфиг. Перед обновлением сделайте
+резервную копию профиля и отдельно сохраните важные загрузки.
+
+## Проверка сборки
+
+```bash
+cmake -S . -B build/tests -G Ninja -DGUI=OFF -DWEBUI=ON -DPLUGINS=OFF -DTESTING=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build/tests --target qbt_app check --parallel 2
+```
+
+Для тестов интерфейса нужны Node.js и npm. Выполните в корне проекта
+
+```bash
+(cd src/webui/www && npm ci && npm test)
+```
+
+## Основа и лицензия
+
+Проект основан на [qBittorrent](https://www.qbittorrent.org/), Qt и
+[libtorrent](https://www.libtorrent.org/). Авторы исходного проекта
+перечислены в [AUTHORS](AUTHORS). Для исходного кода действует GPLv2+,
+для бинарной сборки — GPLv3+. Полные условия и исключение для OpenSSL
+приведены в [COPYING](COPYING).
+
+Определение страны пира использует [IP to Country Lite](https://db-ip.com/db/download/ip-to-country-lite)
+от [DB-IP](https://db-ip.com/) по лицензии [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
