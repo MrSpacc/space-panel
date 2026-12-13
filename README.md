@@ -171,6 +171,10 @@ cmake --build build/tests --target qbt_app check --parallel 2
 (cd src/webui/www && npm ci && npm test)
 ```
 
+## Разработка
+
+Проект разрабатывается при участии [OpenAI Codex](https://openai.com/codex/) — ИИ-ассистента для разработки программного обеспечения.
+
 ## Основа и лицензия
 
 Проект основан на [qBittorrent](https://www.qbittorrent.org/), Qt и
